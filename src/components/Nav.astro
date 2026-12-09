@@ -1,21 +1,44 @@
 ---
 const links = [['/', 'Home'], ['/me', 'Me'], ['/blog', 'Blog'], ['/other', 'Other']];
 const path = Astro.url.pathname;
+// Torn edge: jagged polygon points across the whole width. Seeded so output is stable between builds.
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function edge(amp: number, base: number, bottom: boolean) {
+  const pts: string[] = [];
+  const n = 90;
+  for (let i = 0; i <= n; i++) {
+    const y = (base + rnd() * amp).toFixed(1);
+    pts.push(`${((i / n) * 100).toFixed(2)}% ${bottom ? `calc(100% - ${y}px)` : `${y}px`}`);
+  }
+  return bottom ? pts.reverse() : pts;
+}
+// outer = paper rim (white fibres), inner = coloured gap, inset a few px so the rim shows
+const rim = `polygon(${[...edge(12, 0, false), ...edge(12, 0, true)].join(',')})`;
+const gap = `polygon(${[...edge(10, 7, false), ...edge(10, 7, true)].join(',')})`;
 ---
-<header class="nav">
-  <a class="brand" href="/">ajai<span>.</span></a>
-  <nav>
-    {links.map(([href, label]) => (
-      <a href={href} aria-current={path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
-    ))}
-  </nav>
+<header class="tear" style={`--rim:${rim};--gap:${gap}`}>
+  <div class="strip" aria-hidden="true"></div>
+  <div class="inner">
+    <a class="brand" href="/">ajai<span>.</span></a>
+    <nav>
+      {links.map(([href, label]) => (
+        <a href={href} aria-current={path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+  </div>
 </header>
 <style>
-  .nav { position:sticky; top:.6rem; z-index:40; display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:.6rem auto 0; padding:.7rem 1.3rem; border-radius:999px; background:var(--glass); backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4); border:1px solid rgba(255,255,255,.8); box-shadow:0 4px 18px rgba(29,42,54,.12); }
-  .brand { font-family:var(--font-logo); font-weight:700; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+  /* A tear running the full page width; the navbar sits in the gap, on a contrasting colour. */
+  .tear { position:relative; width:100%; margin:.8rem 0 0; filter:drop-shadow(0 3px 4px rgba(29,42,54,.3)); }
+  .strip { position:absolute; inset:0; background:#fff; clip-path:var(--rim); }
+  .strip::after { content:''; position:absolute; inset:0; clip-path:var(--gap);
+    background:radial-gradient(circle at 15% 30%,rgba(255,255,255,.5),transparent 40%),radial-gradient(circle at 80% 80%,rgba(228,87,46,.18),transparent 45%),#f6d776; /* warm yellow, like paper beneath / washi */ }
+  .inner { position:relative; display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:0 auto; padding:1.6rem 1.5rem; }
+  .brand { font-family:var(--font-logo); font-weight:700; font-size:1.4rem; color:#1a1a1a; text-decoration:none; }
   .brand span { color:var(--accent); }
-  nav { display:flex; gap:1.2rem; }
-  nav a { color:var(--ink); text-decoration:none; padding-bottom:2px; border-bottom:2px solid transparent; }
-  nav a:hover, nav a[aria-current] { border-color:transparent; background:linear-gradient(100deg,transparent,rgba(228,87,46,.35) 10%,rgba(228,87,46,.35) 90%,transparent) bottom/100% 5px no-repeat; border-radius:3px; } /* brush-stroke underline */
-  @media (max-width:640px){ .nav{ margin:.4rem .5rem 0; } nav{gap:.8rem;font-size:.95rem;} }
+  nav { display:flex; gap:1.3rem; }
+  nav a { color:#1a1a1a; font-weight:600; text-decoration:none; padding-bottom:2px; border-radius:3px; }
+  nav a:hover, nav a[aria-current] { background:linear-gradient(100deg,transparent,rgba(228,87,46,.55) 10%,rgba(228,87,46,.55) 90%,transparent) bottom/100% 5px no-repeat; } /* brush-stroke underline */
+  @media (max-width:640px){ nav{gap:.8rem;font-size:.95rem;} .inner{padding:1.4rem 1rem;} }
 </style>
