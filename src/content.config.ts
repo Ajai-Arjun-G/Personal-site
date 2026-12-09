@@ -7,6 +7,7 @@ const blog = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    topic: z.enum(['notes','studio','builds','food']).default('notes'),
   }),
 });
 export const collections = { blog };

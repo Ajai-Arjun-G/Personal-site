@@ -1,23 +1,23 @@
 ---
-// Binder-style side tabs: one per year, plus one per month of the selected year.
-// On /blog they filter the index client-side via the URL hash (#2026 or #2026-12); elsewhere they link back to it.
-const { posts, activeYear, activeMonth } = Astro.props;
+// Binder-style side tabs for one book: a tab per year, then per month of the selected year.
+// On the book's index they filter client-side via the URL hash (#2026 or #2026-12); on post pages they link back to it.
+const { posts, base } = Astro.props;
 const years = [...new Set(posts.map((p: any) => p.data.date.getFullYear()))].sort((a: any, b: any) => b - a) as number[];
 const months = [...new Set(posts.map((p: any) => `${p.data.date.getFullYear()}-${p.data.date.getMonth() + 1}`))] as string[];
 const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const hues = ['#e9b949', '#3f9b6e', '#d9689a', '#8061b8', '#2a9d9d', '#d9534f'];
 ---
-<a class="tab all" href="/blog/#all" data-tab="all" style="--c:#fff">All</a>
+<a class="tab all" href={`${base}#all`} data-tab="all" style="--c:#fff">All</a>
 {years.map((y, i) => (
-  <a class="tab" href={`/blog/#${y}`} data-tab={y} data-kind="year" style={`--c:${hues[i % hues.length]}`}>{y}</a>
+  <a class="tab" href={`${base}#${y}`} data-tab={y} data-kind="year" style={`--c:${hues[i % hues.length]}`}>{y}</a>
 ))}
 <div class="months">
   {months.map(m => { const [y, mo] = m.split('-').map(Number); return (
-    <a class="tab small" href={`/blog/#${y}-${mo}`} data-tab={`${y}-${mo}`} data-kind="month" data-year={y} style="--c:#cfe3f5">{names[mo - 1]}</a>
+    <a class="tab small" href={`${base}#${y}-${mo}`} data-tab={`${y}-${mo}`} data-kind="month" data-year={y} style="--c:#cfe3f5">{names[mo - 1]}</a>
   ); })}
 </div>
 <style is:global>
-  .nb .tab { display:block; min-width:3.4rem; padding:.55rem .5rem .55rem .7rem; background:var(--c); color:var(--ink); text-decoration:none; font-weight:700; font-size:.85rem; border-radius:0 10px 10px 0; box-shadow:2px 2px 4px rgba(0,0,0,.25); border:1px solid rgba(0,0,0,.2); border-left:0; transform:translateX(0); transition:transform .15s; }
+  .nb .tab { display:block; min-width:3.4rem; padding:.55rem .5rem .55rem .7rem; background:var(--c); color:var(--ink); text-decoration:none; font-weight:700; font-size:.85rem; border-radius:0 10px 10px 0; box-shadow:2px 2px 4px rgba(0,0,0,.25); border:1px solid rgba(0,0,0,.2); border-left:0; transition:transform .15s; }
   .nb .tab:hover, .nb .tab.on { transform:translateX(.6rem); }
   .nb .tab.small { font-size:.7rem; padding:.35rem .4rem .35rem .6rem; min-width:2.8rem; }
   .nb .months { display:flex; flex-direction:column; gap:.25rem; margin-top:.8rem; }
