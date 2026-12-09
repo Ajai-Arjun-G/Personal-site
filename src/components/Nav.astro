@@ -21,7 +21,6 @@ const path = Astro.url.pathname;
   nav a::before { content:''; position:absolute; inset:-.1rem 0; z-index:-1; transform:scaleX(0); transform-origin:left center; transition:transform .35s cubic-bezier(.6,.1,.2,1);
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 17 C4 6 12 5 30 7 S70 4 94 6 C99 8 98 13 97 17 C99 23 93 26 70 25 S25 27 8 25 C1 24 1 21 2 17Z' fill='%23ffd646' fill-opacity='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
   nav a:hover::before, nav a:focus-visible::before, nav a[aria-current]::before { transform:scaleX(1); }
-  /* hovering away retracts back to the right edge, like lifting the brush */
-  nav a:not(:hover):not([aria-current])::before { transform-origin:right center; }
+  /* it paints in from the left and un-paints back toward the left (same origin both ways) */
   @media (max-width:640px){ nav{gap:0;font-size:.95rem;} nav a{padding:.1rem .45rem;} .nav{padding:calc(var(--g) * 1) 1rem 0;} }
 </style>

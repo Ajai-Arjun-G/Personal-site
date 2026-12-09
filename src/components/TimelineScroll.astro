@@ -4,7 +4,7 @@
 ---
 <nav class="tl" id="tl" aria-label="Page sections"></nav>
 <style is:global>
-  .tl { position:fixed; right:max(10px, calc((100vw - var(--w, 50rem)) / 2 - 4.2rem)); top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; align-items:center; }
+  .tl { position:fixed; right:max(10px, calc((100vw - var(--w, 50rem)) / 2 - 8rem)); top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; align-items:center; }
   .tl button { position:relative; width:16px; height:16px; border-radius:50%; border:3px solid var(--tl-color,#2b6cb0); background:var(--tl-bg,#fff); padding:0; cursor:pointer; transition:transform .2s, background .2s; }
   .tl button.on { background:var(--tl-color,#2b6cb0); transform:scale(1.35); }
   .tl button::after { content:attr(data-label); position:absolute; right:26px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:.75rem; padding:2px 8px; border-radius:6px; background:var(--tl-color,#2b6cb0); color:var(--tl-bg,#fff); opacity:0; pointer-events:none; transition:opacity .15s; }
