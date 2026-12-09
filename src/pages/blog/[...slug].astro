@@ -1,15 +1,28 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Notebook from '../../components/Notebook.astro';
+import BlogTabs from '../../components/BlogTabs.astro';
 import { getCollection, render } from 'astro:content';
 export async function getStaticPaths() {
   return (await getCollection('blog')).map(post => ({ params: { slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
 const { Content } = await render(post);
 ---
 <Layout title={post.data.title}>
-  <main class="wrap"><article>
-    <h1>{post.data.title}</h1><small>{post.data.date.toDateString()}</small>
-    <Content />
-  </article></main>
+  <main class="wrap">
+    <Notebook color="var(--nb-red)">
+      <p class="back"><a href="/blog/">← Index</a></p>
+      <h1 class="nb-title">{post.data.title}</h1>
+      <small>{post.data.date.toDateString()}</small>
+      <div class="body"><Content /></div>
+      <BlogTabs slot="tabs" posts={posts} />
+    </Notebook>
+  </main>
 </Layout>
+<style>
+  .back { margin:0; line-height:2rem; }
+  .body { line-height:2rem; }
+  .body :global(p) { margin:0 0 2rem; }
+</style>

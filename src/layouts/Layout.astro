@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/geist';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import TimelineScroll from '../components/TimelineScroll.astro';
@@ -12,10 +13,17 @@ const { title, bare = false } = Astro.props;
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title}</title>
   <style is:global>
-    :root { --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6; }
+    :root {
+      --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6;
+      /* Logo/brand font carried over from the old ajaiarjun-dev site (Geist). Change here to swap everywhere. */
+      --font-logo:'Geist Variable','Segoe UI',system-ui,sans-serif;
+      /* notebook cover colours */
+      --nb-red:#d9534f; --nb-blue:#3d6fb6; --nb-green:#3f9b6e; --nb-yellow:#e9b949; --nb-purple:#8061b8; --nb-teal:#2a9d9d; --nb-pink:#d9689a;
+      --glass:rgba(255,255,255,.55);
+    }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); }
+    body { margin:0; font-family:var(--font-logo); color:var(--ink); }
     body.paper {
       background-color:var(--paper);
       background-image:

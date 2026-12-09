@@ -1,0 +1,25 @@
+---
+// A notebook "holder": coloured cover edge, spiral rings, ruled page. Content goes in the default slot;
+// optional `tabs` slot renders binder tabs on the right edge.
+const { color = 'var(--nb-blue)', title = '' } = Astro.props;
+---
+<div class="nb" style={`--cover:${color}`}>
+  <div class="rings" aria-hidden="true">{Array.from({length:9}).map(() => <i></i>)}</div>
+  <div class="page">
+    {title && <h1 class="nb-title">{title}</h1>}
+    <slot />
+  </div>
+  <div class="tabs"><slot name="tabs" /></div>
+</div>
+<style is:global>
+  .nb { position:relative; margin:1.5rem auto 2rem; max-width:60rem; padding:.9rem .9rem .9rem 2.6rem; background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.3),transparent 40%),radial-gradient(circle at 90% 95%,rgba(0,0,0,.15),transparent 50%),var(--cover); border-radius:14px 22px 22px 14px; box-shadow:0 10px 30px rgba(29,42,54,.25), inset 0 0 0 2px rgba(0,0,0,.12); }
+  .nb .rings { position:absolute; left:.55rem; top:1.2rem; bottom:1.2rem; display:flex; flex-direction:column; justify-content:space-around; z-index:2; }
+  .nb .rings i { display:block; width:2.1rem; height:.55rem; border-radius:99px; background:linear-gradient(#f4f4f4,#8d98a3); box-shadow:0 2px 3px rgba(0,0,0,.35); margin-left:-.2rem; }
+  .nb .page { position:relative; min-height:30rem; padding:1.6rem 2rem 2rem 2.4rem; background-color:#fffef9; border-radius:6px 12px 12px 6px;
+    background-image:linear-gradient(transparent 1.9rem, #cfe3f5 1.9rem, #cfe3f5 calc(1.9rem + 1px), transparent calc(1.9rem + 1px)); background-size:100% 2rem;
+    box-shadow:inset 3px 0 6px rgba(0,0,0,.08); }
+  .nb .page::before { content:''; position:absolute; left:1.5rem; top:0; bottom:0; width:2px; background:rgba(228,87,46,.45); }
+  .nb .nb-title { margin:0 0 1rem; font-size:2.2rem; line-height:2rem; }
+  .nb .tabs { position:absolute; right:-1.9rem; top:2.5rem; display:flex; flex-direction:column; gap:.35rem; z-index:3; }
+  @media (max-width:760px){ .nb{ padding-left:2.2rem; margin:1rem .9rem 2rem 0; } .nb .page{ padding:1.2rem 1rem 1.5rem 1.8rem; } .nb .tabs{ right:-1.4rem; } }
+</style>

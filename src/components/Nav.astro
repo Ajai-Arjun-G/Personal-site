@@ -1,5 +1,5 @@
 ---
-const links = [['/', 'Home'], ['/projects', 'Projects'], ['/blog', 'Blog'], ['/about', 'About']];
+const links = [['/', 'Home'], ['/me', 'Me'], ['/blog', 'Blog'], ['/other', 'Other']];
 const path = Astro.url.pathname;
 ---
 <header class="nav">
@@ -11,10 +11,11 @@ const path = Astro.url.pathname;
   </nav>
 </header>
 <style>
-  .nav { display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:0 auto; padding:1.2rem 1.5rem; }
-  .brand { font-weight:700; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+  .nav { position:sticky; top:.6rem; z-index:40; display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:.6rem auto 0; padding:.7rem 1.3rem; border-radius:999px; background:var(--glass); backdrop-filter:blur(12px) saturate(1.4); -webkit-backdrop-filter:blur(12px) saturate(1.4); border:1px solid rgba(255,255,255,.8); box-shadow:0 4px 18px rgba(29,42,54,.12); }
+  .brand { font-family:var(--font-logo); font-weight:700; font-size:1.3rem; color:var(--ink); text-decoration:none; }
   .brand span { color:var(--accent); }
   nav { display:flex; gap:1.2rem; }
   nav a { color:var(--ink); text-decoration:none; padding-bottom:2px; border-bottom:2px solid transparent; }
-  nav a:hover, nav a[aria-current] { border-color:var(--accent); }
+  nav a:hover, nav a[aria-current] { border-color:transparent; background:linear-gradient(100deg,transparent,rgba(228,87,46,.35) 10%,rgba(228,87,46,.35) 90%,transparent) bottom/100% 5px no-repeat; border-radius:3px; } /* brush-stroke underline */
+  @media (max-width:640px){ .nav{ margin:.4rem .5rem 0; } nav{gap:.8rem;font-size:.95rem;} }
 </style>

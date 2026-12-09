@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Notebook from '../components/Notebook.astro';
+---
+<Layout title="Me · Ajai">
+  <main class="wrap">
+    <Notebook color="var(--nb-yellow)" title="About Me, Myself, and I">
+      <p class="lede">Creative at heart, curious about tech, with a soft spot for confectionery.</p>
+      <p>Designer of things. Builder of stuff.</p>
+      <!-- TODO(Ajai): write your story and resume summary here. -->
+      <p><em>My story goes here.</em></p>
+    </Notebook>
+  </main>
+</Layout>
+<style>
+  .lede { font-size:1.25rem; }
+</style>

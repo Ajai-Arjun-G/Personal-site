@@ -1,10 +1,59 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Notebook from '../../components/Notebook.astro';
+import BlogTabs from '../../components/BlogTabs.astro';
 import { getCollection } from 'astro:content';
 const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
 ---
 <Layout title="Blog">
-  <main class="wrap"><h1>Blog</h1>
-    {posts.map(p => <article><h3><a href={`/blog/${p.id}`}>{p.data.title}</a></h3><small>{p.data.date.toDateString()}</small><p>{p.data.summary}</p></article>)}
+  <main class="wrap">
+    <Notebook color="var(--nb-red)" title="Blog · Index">
+      <ol class="index">
+        {posts.map(p => (
+          <li data-year={p.data.date.getFullYear()} data-month={`${p.data.date.getFullYear()}-${p.data.date.getMonth() + 1}`}>
+            <a href={`/blog/${p.id}`}>
+              <span class="t">{p.data.title}</span><span class="dots"></span>
+              <time>{p.data.date.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</time>
+              <span class="peek">{p.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <p class="empty" hidden>Nothing written in this part of the notebook yet.</p>
+      <BlogTabs slot="tabs" posts={posts} />
+    </Notebook>
   </main>
 </Layout>
+<style>
+  .index { list-style:none; margin:0; padding:0; }
+  .index li { line-height:2rem; }
+  .index a { position:relative; display:flex; align-items:baseline; gap:.5rem; color:var(--ink); text-decoration:none; font-size:1.05rem; }
+  .index .t { font-weight:600; }
+  .index .dots { flex:1; border-bottom:2px dotted #8aa; transform:translateY(-.3rem); }
+  .index time { font-size:.85rem; color:#4a5b6a; }
+  .index a:hover .t { color:var(--accent); }
+  .index .peek { position:absolute; left:0; top:2.1rem; z-index:5; max-width:28rem; padding:.5rem .8rem; line-height:1.3; font-size:.85rem; border-radius:10px; background:rgba(255,255,255,.65); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.9); box-shadow:0 6px 16px rgba(29,42,54,.2); opacity:0; transform:translateY(-4px); transition:opacity .15s, transform .15s; pointer-events:none; }
+  .index a:hover .peek, .index a:focus-visible .peek { opacity:1; transform:none; }
+  li[hidden] { display:none; }
+</style>
+<script>
+  const items = Array.from(document.querySelectorAll<HTMLElement>('.index li'));
+  const tabs = Array.from(document.querySelectorAll<HTMLElement>('.nb .tab'));
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  function apply() {
+    const h = location.hash.slice(1) || 'all';
+    const year = h.split('-')[0];
+    let n = 0;
+    items.forEach(li => {
+      const ok = h === 'all' || (h.includes('-') ? li.dataset.month === h : li.dataset.year === h);
+      li.hidden = !ok; if (ok) n++;
+    });
+    empty.hidden = n > 0;
+    tabs.forEach(t => {
+      t.classList.toggle('on', t.dataset.tab === h || (t.dataset.kind === 'year' && t.dataset.tab === year && !h.includes('-')));
+      if (t.dataset.kind === 'month') t.classList.toggle('show', t.dataset.year === year);
+    });
+  }
+  addEventListener('hashchange', apply);
+  apply();
+</script>
