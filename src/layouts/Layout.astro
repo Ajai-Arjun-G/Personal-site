@@ -14,7 +14,7 @@ const { title, bare = false } = Astro.props;
   <title>{title}</title>
   <style is:global>
     :root {
-      --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6;
+      --w:50rem; --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6;
       /* Logo/brand font carried over from the old ajaiarjun-dev site (Geist). Change here to swap everywhere. */
       --font-logo:'Geist Variable','Segoe UI',system-ui,sans-serif;
       /* notebook cover colours */
@@ -33,7 +33,7 @@ const { title, bare = false } = Astro.props;
         linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
       background-size:24px 24px, 24px 24px, 120px 120px, 120px 120px;
     }
-    main.wrap { max-width:60rem; margin:0 auto; padding:1rem 1.5rem; }
+    main.wrap { max-width:var(--w); margin:0 auto; padding:1rem 1.5rem; }
     a { color:var(--accent); }
   </style>
 </head>
