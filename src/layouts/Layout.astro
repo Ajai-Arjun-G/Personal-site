@@ -1,0 +1,38 @@
+---
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import TimelineScroll from '../components/TimelineScroll.astro';
+// bare=true opts out of the shared nav/footer/graph-paper so a project page can bring its own theme.
+const { title, bare = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <style is:global>
+    :root { --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); }
+    body.paper {
+      background-color:var(--paper);
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px),
+        linear-gradient(var(--line-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
+      background-size:24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    }
+    main.wrap { max-width:60rem; margin:0 auto; padding:1rem 1.5rem; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body class={bare ? '' : 'paper'}>
+  {!bare && <Nav />}
+  <slot />
+  {!bare && <Footer />}
+  <TimelineScroll />
+</body>
+</html>

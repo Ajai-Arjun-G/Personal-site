@@ -1,0 +1,10 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Layout title="Blog">
+  <main class="wrap"><h1>Blog</h1>
+    {posts.map(p => <article><h3><a href={`/blog/${p.id}`}>{p.data.title}</a></h3><small>{p.data.date.toDateString()}</small><p>{p.data.summary}</p></article>)}
+  </main>
+</Layout>

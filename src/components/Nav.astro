@@ -1,0 +1,20 @@
+---
+const links = [['/', 'Home'], ['/projects', 'Projects'], ['/blog', 'Blog']];
+const path = Astro.url.pathname;
+---
+<header class="nav">
+  <a class="brand" href="/">ajai<span>.</span></a>
+  <nav>
+    {links.map(([href, label]) => (
+      <a href={href} aria-current={path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+</header>
+<style>
+  .nav { display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:0 auto; padding:1.2rem 1.5rem; }
+  .brand { font-weight:700; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+  .brand span { color:var(--accent); }
+  nav { display:flex; gap:1.2rem; }
+  nav a { color:var(--ink); text-decoration:none; padding-bottom:2px; border-bottom:2px solid transparent; }
+  nav a:hover, nav a[aria-current] { border-color:var(--accent); }
+</style>

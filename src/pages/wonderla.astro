@@ -1,0 +1,205 @@
+---
+import Layout from '../layouts/Layout.astro';
+const rides = [
+  { id: 'wheel', name: 'Giant Wheel', note: 'Slow, huge, and the best view of the park.' },
+  { id: 'coaster', name: 'Roller Coaster', note: 'The loud one. Hands up.' },
+  { id: 'carousel', name: 'Carousel', note: 'Classic spin, good for a calm break.' },
+  { id: 'drop', name: 'Drop Tower', note: 'Stomach left at the top.' },
+  { id: 'water', name: 'Water Slides', note: 'Guaranteed soaked.' },
+];
+---
+<Layout title="Wonderla · a commemorative page" bare>
+  <a class="back" href="/">← back</a>
+  <section class="scene" data-section="Park">
+    <h1>Wonderla</h1>
+    <p class="sub">A little commemorative page for a day at the park.</p>
+    <svg id="park" viewBox="0 0 900 500" role="img" aria-label="Animated amusement park scene with a Ferris wheel, roller coaster and visitors">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5ec8f2" /><stop offset="1" stop-color="#ffe9b8" />
+        </linearGradient>
+      </defs>
+      <rect width="900" height="500" fill="url(#sky)" />
+      <circle cx="780" cy="80" r="38" fill="#ffd54a" />
+      <g id="clouds" fill="#fff" opacity=".9">
+        <g class="cloud"><ellipse cx="120" cy="70" rx="48" ry="16" /><ellipse cx="150" cy="58" rx="30" ry="16" /></g>
+        <g class="cloud"><ellipse cx="480" cy="110" rx="56" ry="16" /><ellipse cx="510" cy="96" rx="34" ry="16" /></g>
+      </g>
+      <path d="M0 380 Q150 310 300 370 T620 360 T900 350 V500 H0Z" fill="#6cc17a" />
+      <!-- coaster -->
+      <g id="coaster-g">
+        <path id="track" d="M20 400 C120 400 140 240 230 240 S320 400 420 400 S520 180 620 200 S700 330 780 330 S860 300 890 260" fill="none" stroke="#c0392b" stroke-width="6" stroke-linecap="round" />
+        <g stroke="#7b241c" stroke-width="3">
+          <line x1="230" y1="244" x2="230" y2="400" /><line x1="620" y1="204" x2="620" y2="400" />
+          <line x1="130" y1="320" x2="130" y2="400" /><line x1="520" y1="300" x2="520" y2="400" /><line x1="780" y1="334" x2="780" y2="400" />
+        </g>
+        <g id="cart"><rect x="-14" y="-12" width="28" height="12" rx="3" fill="#f1c40f" stroke="#7d6608" stroke-width="2" /><circle cx="-6" cy="-14" r="4" fill="#fdebd0" /><circle cx="6" cy="-14" r="4" fill="#fdebd0" /></g>
+      </g>
+      <!-- ferris wheel -->
+      <g transform="translate(450,250)">
+        <path d="M0 0 L-60 150 M0 0 L60 150" stroke="#34495e" stroke-width="8" stroke-linecap="round" />
+        <g id="wheel">
+          <circle r="110" fill="none" stroke="#e4572e" stroke-width="6" />
+          <circle r="70" fill="none" stroke="#e4572e" stroke-width="3" />
+          <g id="spokes" stroke="#e4572e" stroke-width="3"></g>
+        </g>
+        <g id="gondolas"></g>
+        <circle r="10" fill="#34495e" />
+      </g>
+      <!-- carousel -->
+      <g transform="translate(150,380)">
+        <rect x="-40" y="-8" width="80" height="12" fill="#8e44ad" />
+        <path d="M-48 -60 L0 -92 L48 -60Z" fill="#e84393" />
+        <g stroke="#f5f5f5" stroke-width="3"><line x1="-30" y1="-58" x2="-30" y2="-8" /><line x1="0" y1="-58" x2="0" y2="-8" /><line x1="30" y1="-58" x2="30" y2="-8" /></g>
+      </g>
+      <!-- gate -->
+      <g transform="translate(790,420)">
+        <rect x="-60" y="-70" width="10" height="70" fill="#34495e" /><rect x="50" y="-70" width="10" height="70" fill="#34495e" />
+        <rect x="-70" y="-90" width="140" height="28" rx="6" fill="#e4572e" />
+        <text x="0" y="-70" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="sans-serif">WONDERLA</text>
+      </g>
+      <!-- path -->
+      <rect x="0" y="440" width="900" height="60" fill="#e8cfa0" />
+      <g id="people"></g>
+    </svg>
+  </section>
+
+  <section class="rides" data-section="Ratings">
+    <h2>Rate the rides</h2>
+    <p class="sub">Click the stars. Your ratings stay in this browser.</p>
+    <ul>
+      {rides.map(r => (
+        <li data-ride={r.id}>
+          <div><strong>{r.name}</strong><span>{r.note}</span></div>
+          <div class="stars" role="radiogroup" aria-label={`Rate ${r.name}`}>
+            {[1,2,3,4,5].map(n => <button type="button" data-n={n} aria-label={`${n} stars`}>★</button>)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="visit" data-section="Memories">
+    <h2>A day to remember</h2>
+    <p>Add your own photos and notes here later. This section is a placeholder for the commemorative part.</p>
+  </section>
+</Layout>
+
+<style is:global>
+  :root { --tl-color:#e4572e; --tl-bg:#fff7e6; }
+  body { background:#fff7e6; font-family:"Trebuchet MS",system-ui,sans-serif; color:#2d3436; }
+  .back { position:fixed; left:14px; top:12px; z-index:60; background:#fff; border:2px solid #2d3436; border-radius:999px; padding:4px 12px; text-decoration:none; color:#2d3436; }
+  .scene, .rides, .visit { max-width:62rem; margin:0 auto; padding:3.5rem 1.2rem 2rem; }
+  .scene h1 { font-size:clamp(2.4rem,7vw,4.5rem); margin:0; color:#e4572e; letter-spacing:.04em; }
+  .sub { color:#636e72; margin:.3rem 0 1rem; }
+  #park { width:100%; height:auto; border:4px solid #2d3436; border-radius:14px; box-shadow:6px 6px 0 #e4572e; background:#fff; }
+  .rides ul { list-style:none; padding:0; display:grid; gap:.8rem; }
+  .rides li { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:1rem 1.2rem; background:#fff; border:2px solid #2d3436; border-radius:10px; }
+  .rides li span { display:block; color:#636e72; font-size:.9rem; }
+  .stars button { background:none; border:0; font-size:1.7rem; color:#d0d0d0; cursor:pointer; padding:0 2px; }
+  .stars button.on { color:#f5a623; }
+  .visit { min-height:50vh; }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
+  gsap.registerPlugin(MotionPathPlugin);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag: string, attrs: Record<string, string | number>, parent?: Element) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, String(attrs[k]));
+    parent?.append(e);
+    return e;
+  };
+
+  // --- build wheel parts ---
+  const R = 110, N = 10;
+  const spokes = document.getElementById('spokes')!;
+  const gondolas = document.getElementById('gondolas')!;
+  const colors = ['#e4572e', '#f5a623', '#2e86de', '#10ac84', '#8e44ad'];
+  const gonds: { g: Element; a: number }[] = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    el('line', { x1: 0, y1: 0, x2: Math.cos(a) * R, y2: Math.sin(a) * R }, spokes);
+    const g = el('g', {}, gondolas);
+    const car = el('g', {}, g);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 10, stroke: '#34495e', 'stroke-width': 2 }, car);
+    el('rect', { x: -9, y: 10, width: 18, height: 14, rx: 3, fill: colors[i % colors.length], stroke: '#2d3436', 'stroke-width': 2 }, car);
+    gonds.push({ g, a });
+  }
+
+  // --- people ---
+  const people = document.getElementById('people')!;
+  const skin = ['#f5cba7', '#d9a066', '#a9714b', '#7b4a2d'];
+  const shirts = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#e67e22'];
+  const folks: Element[] = [];
+  for (let i = 0; i < 9; i++) {
+    const g = el('g', { opacity: 0 }, people);
+    el('rect', { x: -5, y: -18, width: 10, height: 16, rx: 3, fill: shirts[i % shirts.length] }, g);
+    el('circle', { cx: 0, cy: -24, r: 6, fill: skin[i % skin.length] }, g);
+    el('rect', { x: -4, y: -3, width: 3, height: 7, fill: '#2d3436' }, g);
+    el('rect', { x: 1, y: -3, width: 3, height: 7, fill: '#2d3436' }, g);
+    folks.push(g);
+  }
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // wheel angle driven by two proxies so gondolas can counter-rotate and stay upright
+  const w = { intro: 0, loop: 0 };
+  const apply = () => {
+    const rot = w.intro + w.loop;
+    gsap.set('#wheel', { rotation: rot, transformOrigin: '0 0' });
+    for (const { g, a } of gonds) {
+      const t = a + (rot * Math.PI) / 180;
+      gsap.set(g, { x: Math.cos(t) * R, y: Math.sin(t) * R });
+      gsap.set(g.firstElementChild!, { rotation: -rot, transformOrigin: '0 0' });
+    }
+  };
+  apply();
+
+  if (reduce) {
+    folks.forEach((f, i) => gsap.set(f, { x: 60 + i * 90, y: 470, opacity: 1 }));
+  } else {
+    const tl = gsap.timeline();
+    // 1. wheel spools up, then turns forever
+    tl.to(w, { intro: 360, duration: 4, ease: 'power2.in', onUpdate: apply });
+    tl.add(() => {
+      gsap.to(w, { loop: 360, duration: 40, ease: 'none', repeat: -1, onUpdate: apply });
+      // coaster cart
+      gsap.to('#cart', {
+        duration: 14, ease: 'none', repeat: -1,
+        motionPath: { path: '#track', align: '#track', alignOrigin: [0.5, 1], autoRotate: true },
+      });
+    });
+    // 2. clouds
+    gsap.to('.cloud', { x: 60, duration: 18, yoyo: true, repeat: -1, ease: 'sine.inOut', stagger: 3 });
+    // 3. people appear and wander along the path
+    tl.add(() => {
+      folks.forEach((f, i) => {
+        const y = 462 + (i % 3) * 14;
+        const from = 40 + Math.random() * 820, to = 40 + Math.random() * 820;
+        gsap.set(f, { x: from, y });
+        gsap.to(f, { opacity: 1, duration: 0.6, delay: i * 0.25 });
+        gsap.to(f, { x: to, duration: 8 + Math.random() * 8, delay: i * 0.25, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+        gsap.to(f, { y: y - 3, duration: 0.25, delay: i * 0.25, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+      });
+    }, '-=1.5');
+  }
+
+  // --- ratings (localStorage) ---
+  const KEY = 'wonderla-ratings';
+  const saved: Record<string, number> = JSON.parse(localStorage.getItem(KEY) || '{}');
+  document.querySelectorAll<HTMLElement>('.rides li').forEach((li) => {
+    const id = li.dataset.ride!;
+    const btns = li.querySelectorAll<HTMLButtonElement>('.stars button');
+    const paint = (n: number) => btns.forEach((b, i) => b.classList.toggle('on', i < n));
+    paint(saved[id] || 0);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      saved[id] = Number(b.dataset.n);
+      localStorage.setItem(KEY, JSON.stringify(saved));
+      paint(saved[id]);
+    }));
+  });
+</script>

@@ -1,0 +1,39 @@
+---
+// Dotted-timeline scrollbar. Place elements with [data-section="Label"] on the page;
+// one big dot per section, joined by lines, click to jump.
+---
+<nav class="tl" id="tl" aria-label="Page sections"></nav>
+<style is:global>
+  .tl { position:fixed; right:14px; top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; align-items:center; }
+  .tl button { position:relative; width:16px; height:16px; border-radius:50%; border:3px solid var(--tl-color,#2b6cb0); background:var(--tl-bg,#fff); padding:0; cursor:pointer; transition:transform .2s, background .2s; }
+  .tl button.on { background:var(--tl-color,#2b6cb0); transform:scale(1.35); }
+  .tl button::after { content:attr(data-label); position:absolute; right:26px; top:50%; transform:translateY(-50%); white-space:nowrap; font-size:.75rem; padding:2px 8px; border-radius:6px; background:var(--tl-color,#2b6cb0); color:var(--tl-bg,#fff); opacity:0; pointer-events:none; transition:opacity .15s; }
+  .tl button:hover::after, .tl button:focus-visible::after { opacity:1; }
+  .tl .seg { width:0; height:34px; border-left:3px dotted var(--tl-color,#2b6cb0); opacity:.55; }
+  @media (max-width:640px){ .tl{ right:6px; } .tl .seg{height:22px;} }
+</style>
+<script>
+  const tl = document.getElementById('tl')!;
+  const secs = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+  if (secs.length < 2) tl.remove();
+  else {
+    const btns = secs.map((s, i) => {
+      if (i) { const seg = document.createElement('div'); seg.className = 'seg'; tl.append(seg); }
+      const b = document.createElement('button');
+      b.dataset.label = s.dataset.section!;
+      b.setAttribute('aria-label', 'Jump to ' + s.dataset.section);
+      b.onclick = () => s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      tl.append(b);
+      return b;
+    });
+    const update = () => {
+      const mid = window.innerHeight * 0.4;
+      let cur = 0;
+      secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) cur = i; });
+      btns.forEach((b, i) => b.classList.toggle('on', i === cur));
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
