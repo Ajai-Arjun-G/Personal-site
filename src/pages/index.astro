@@ -1,36 +1,57 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
-const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
-const projects = [
-  { href: '/wonderla', name: 'Wonderla commemorative', blurb: 'An animated amusement-park scene with ride ratings.' },
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+// Each tile is a post-it or a tear-away sticker: size via grid span, colour via --c, kind via class.
+const tiles = [
+  { href: '/projects', title: 'Projects', c: '#ffe66d', kind: 'postit', cls: 'big', rot: -2.4, peek: 'Things I build, each with its own look. Wonderla, and more on the way.' },
+  { href: '/blog', title: 'Blog', c: '#ff9aa2', kind: 'postit', cls: 'tall', rot: 2.9, peek: posts[0] ? `Latest: ${posts[0].data.title}` : 'Notes and write-ups.' },
+  { href: '/other#personal', title: 'Personal projects', c: '#9be3b4', kind: 'sticker', cls: '', rot: -4.2, peek: 'Weekend experiments and half-baked ideas.' },
+  { href: '/other#food', title: 'Food', c: '#a8d8ff', kind: 'sticker', cls: '', rot: 3.1, peek: 'Things I eat, bake and rate.' },
+  { href: '/me', title: 'Me', c: '#d4b8ff', kind: 'postit', cls: 'full', rot: -1.1, peek: 'Creative at heart, curious about tech, soft spot for confectionery.' },
 ];
 ---
-<Layout title="Ajai · showcase">
+<Layout title="Ajai · desk">
   <main class="wrap">
     <section data-section="Hello" class="hero">
       <h1>Hi, I'm Ajai.</h1>
-      <p class="tag">Designer of things. Builder of stuff.</p>
-      <p>Projects, experiments and notes. Each project gets its own page and its own look.</p>
+      <p class="tag">Designer of things. Builder of stuff. Grab a note.</p>
     </section>
-    <section data-section="Projects">
-      <h2>Projects</h2>
-      <div class="grid">
-        {projects.map(p => <a class="card" href={p.href}><strong>{p.name}</strong><span>{p.blurb}</span></a>)}
-      </div>
-    </section>
-    <section data-section="Blog">
-      <h2>Latest posts</h2>
-      {posts.map(p => <p><a href={`/blog/${p.id}`}>{p.data.title}</a> <small>{p.data.date.toDateString()}</small></p>)}
-      <p><a href="/blog">All posts →</a></p>
+    <section data-section="Notes" class="bento">
+      {tiles.map(t => (
+        <a class={`tile ${t.kind} ${t.cls}`} href={t.href} style={`--c:${t.c};--rot:${t.rot}deg`}>
+          <span class="paper" aria-hidden="true"></span>
+          {t.kind === 'postit' && <span class="tape" aria-hidden="true"></span>}
+          <span class="label">{t.title}</span>
+          <span class="peek">{t.peek}</span>
+        </a>
+      ))}
     </section>
   </main>
 </Layout>
 <style>
-  section { min-height:55vh; padding-top:2rem; }
-  .tag { font-size:1.2rem; color:#5a6b7a; }
-  .hero h1 { font-size:3rem; margin-bottom:.3rem; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(16rem,1fr)); gap:1rem; }
-  .card { display:flex; flex-direction:column; gap:.4rem; padding:1.2rem; background:#fff; border:2px solid var(--ink); border-radius:10px; text-decoration:none; color:var(--ink); box-shadow:4px 4px 0 var(--accent); }
-  .card:hover { transform:translate(-2px,-2px); }
+  .hero { padding:calc(var(--g) * 2) 0 0; }
+  .hero h1 { font-size:2.75rem; line-height:calc(var(--g) * 2); margin:0; }
+  .tag { font-size:1.2rem; color:#4a5b6a; margin:0; line-height:var(--g); }
+  .bento { display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:calc(var(--g) * 6); gap:var(--g); padding:var(--g) .5rem calc(var(--g) * 2); }
+  .tile { position:relative; display:flex; align-items:center; justify-content:center; text-decoration:none; color:var(--ink); transform:rotate(var(--rot)); transition:transform .2s, box-shadow .2s; }
+  .tile.big { grid-column:span 2; grid-row:span 2; }
+  .tile.tall { grid-row:span 2; }
+  .tile.full { grid-column:span 4; }
+  .tile:hover, .tile:focus-visible { transform:rotate(0deg) translateY(-5px) scale(1.02); z-index:2; }
+  /* handmade look: paper texture, uneven torn/cut edges (clip-path on .paper), softer shadow, crooked tape */
+  .paper { position:absolute; inset:0; background:var(--c); z-index:-1;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(172deg,rgba(255,255,255,.18),rgba(0,0,0,.06)); }
+  .tile { filter:drop-shadow(1px 3px 3px rgba(40,30,10,.28)); isolation:isolate; }
+  .postit .paper { clip-path:polygon(1% 2%,18% 0%,40% 1.5%,63% .3%,84% 2%,99% 0%,100% 28%,98.5% 55%,100% 82%,97% 100%,70% 98.2%,44% 100%,20% 98.5%,0% 100%,1.5% 70%,0% 42%); }
+  .postit.tall .paper { clip-path:polygon(0% 1%,30% 2.5%,62% 0%,100% 1.5%,98.5% 35%,100% 66%,99% 100%,66% 97.5%,35% 99.5%,1% 98%,2% 62%,0% 30%); }
+  .tape { position:absolute; top:-.8rem; left:50%; width:4.6rem; height:1.4rem; transform:translateX(-50%) rotate(-5deg); background:rgba(250,246,225,.7); clip-path:polygon(0 8%,4% 0,8% 10%,100% 0,96% 50%,100% 92%,5% 100%,0 60%); }
+  .sticker .paper { border-radius:46% 54% 42% 58% / 58% 44% 56% 42%; border:.3rem solid #fdfcf8; }
+  .sticker:nth-of-type(4) .paper { border-radius:55% 45% 58% 42% / 44% 55% 45% 56%; }
+  .label { font-family:var(--font-hand); font-weight:600; font-size:1.9rem; line-height:1.05; padding:0 1rem; text-align:center; }
+  .big .label { font-size:3.6rem; }
+  .full .label { font-size:2.6rem; }
+  .peek { position:absolute; inset:auto .6rem 1.4rem .6rem; padding:.55rem .8rem; border-radius:10px; font-size:.85rem; background:rgba(255,255,255,.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.85); opacity:0; transform:translateY(10px); transition:opacity .2s, transform .2s; pointer-events:none; }
+  .tile:hover .peek, .tile:focus-visible .peek { opacity:1; transform:none; }
+  @media (max-width:760px){ .bento{ grid-template-columns:repeat(2,1fr); grid-auto-rows:calc(var(--g) * 5); } .tile.big,.tile.full{ grid-column:span 2; } .peek{ opacity:1; transform:none; font-size:.72rem; } .big .label{font-size:1.6rem;} }
 </style>

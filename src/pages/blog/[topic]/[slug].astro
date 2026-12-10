@@ -1,0 +1,30 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Notebook from '../../../components/Notebook.astro';
+import BlogTabs from '../../../components/BlogTabs.astro';
+import { getCollection, render } from 'astro:content';
+import { topics } from '../../../data/topics';
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map(post => ({ params: { topic: post.data.topic, slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const t = topics[post.data.topic];
+const posts = (await getCollection('blog')).filter(p => p.data.topic === post.data.topic).sort((a, b) => +b.data.date - +a.data.date);
+const { Content } = await render(post);
+---
+<Layout title={post.data.title}>
+  <main class="wrap">
+    <Notebook color={t.color}>
+      <p class="back"><a href={`/blog/${post.data.topic}/`}>← {t.name} index</a></p>
+      <h1 class="nb-title">{post.data.title}</h1>
+      <small>{post.data.date.toDateString()}</small>
+      <div class="body"><Content /></div>
+      <BlogTabs slot="tabs" posts={posts} base={`/blog/${post.data.topic}/`} />
+    </Notebook>
+  </main>
+</Layout>
+<style>
+  .back { margin:0; line-height:var(--g); }
+  .body { line-height:var(--g); }
+  .body :global(p) { margin:0 0 var(--g); }
+</style>

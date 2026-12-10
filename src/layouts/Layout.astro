@@ -1,4 +1,7 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/source-serif-4';
+import '@fontsource/caveat/600.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import TimelineScroll from '../components/TimelineScroll.astro';
@@ -12,10 +15,23 @@ const { title, bare = false } = Astro.props;
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title}</title>
   <style is:global>
-    :root { --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6; }
+    :root {
+      --w:50rem; --g:24px; --base:17px; /* GRID EXPERIMENT: --g is one square; --base is where the text baseline sits inside a line. Revert = git revert this commit. */ --ink:#1d2a36; --accent:#e4572e; --paper:#fbfdff; --line:#cfe3f5; --line-strong:#9cc3e6;
+      /* Logo/brand font carried over from the old ajaiarjun-dev site (Geist). Change here to swap everywhere. */
+      --font-logo:'Geist Variable','Segoe UI',system-ui,sans-serif; /* logo, titles, nav, tabs */
+      --font-body:'Source Serif 4 Variable',Georgia,serif; /* paragraphs, dates, captions */
+      --font-hand:'Caveat',cursive; /* post-its and stickers */
+      /* notebook cover colours */
+      --nb-red:#d9534f; --nb-blue:#3d6fb6; --nb-green:#3f9b6e; --nb-yellow:#e9b949; --nb-purple:#8061b8; --nb-teal:#2a9d9d; --nb-pink:#d9689a;
+      --glass:rgba(255,255,255,.55);
+    }
     * { box-sizing:border-box; }
     html { scroll-behavior:smooth; }
-    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); }
+    body { margin:0; font-family:var(--font-body); color:var(--ink); font-size:16px; line-height:var(--g); }
+    h1,h2,h3,.brand,nav,.tab,.nb-title { font-family:var(--font-logo); }
+    p { margin:0 0 var(--g); }
+    h1,h2,h3 { margin:0 0 var(--g); line-height:var(--g); }
+    h1 { font-size:2.25rem; line-height:calc(var(--g) * 2); } h2 { font-size:1.5rem; line-height:calc(var(--g) * 1.5); }
     body.paper {
       background-color:var(--paper);
       background-image:
@@ -23,9 +39,10 @@ const { title, bare = false } = Astro.props;
         linear-gradient(90deg, var(--line) 1px, transparent 1px),
         linear-gradient(var(--line-strong) 1px, transparent 1px),
         linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
-      background-size:24px 24px, 24px 24px, 120px 120px, 120px 120px;
+      background-size:var(--g) var(--g), var(--g) var(--g), calc(var(--g) * 5) calc(var(--g) * 5), calc(var(--g) * 5) calc(var(--g) * 5);
+      background-position:0 calc(var(--base) - var(--g)), 0 0, 0 calc(var(--base) - var(--g)), 0 0; /* horizontal lines sit under the text baseline */
     }
-    main.wrap { max-width:60rem; margin:0 auto; padding:1rem 1.5rem; }
+    main.wrap { max-width:var(--w); margin:0 auto; padding:var(--g) 1.5rem; }
     a { color:var(--accent); }
   </style>
 </head>

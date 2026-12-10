@@ -1,5 +1,5 @@
 ---
-const links = [['/', 'Home'], ['/projects', 'Projects'], ['/blog', 'Blog'], ['/about', 'About']];
+const links = [['/', 'Home'], ['/me', 'Me'], ['/blog', 'Blog'], ['/other', 'Other']];
 const path = Astro.url.pathname;
 ---
 <header class="nav">
@@ -11,10 +11,16 @@ const path = Astro.url.pathname;
   </nav>
 </header>
 <style>
-  .nav { display:flex; justify-content:space-between; align-items:center; max-width:60rem; margin:0 auto; padding:1.2rem 1.5rem; }
-  .brand { font-weight:700; font-size:1.3rem; color:var(--ink); text-decoration:none; }
+  /* Plain header on the graph paper: no bar, no blur, no line. Links get a brush-stroke highlight. */
+  .nav { display:flex; justify-content:space-between; align-items:center; max-width:var(--w); margin:0 auto; padding:calc(var(--g) * 1) 1.5rem 0; }
+  .brand { font-family:var(--font-logo); font-weight:700; font-size:1.4rem; color:var(--ink); text-decoration:none; }
   .brand span { color:var(--accent); }
-  nav { display:flex; gap:1.2rem; }
-  nav a { color:var(--ink); text-decoration:none; padding-bottom:2px; border-bottom:2px solid transparent; }
-  nav a:hover, nav a[aria-current] { border-color:var(--accent); }
+  nav { display:flex; gap:.4rem; }
+  nav a { position:relative; z-index:0; color:var(--ink); font-weight:600; text-decoration:none; padding:.1rem .7rem; }
+  /* brush stroke: an SVG swash painted left to right by scaling its width */
+  nav a::before { content:''; position:absolute; inset:-.1rem 0; z-index:-1; transform:scaleX(0); transform-origin:left center; transition:transform .35s cubic-bezier(.6,.1,.2,1);
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M2 17 C4 6 12 5 30 7 S70 4 94 6 C99 8 98 13 97 17 C99 23 93 26 70 25 S25 27 8 25 C1 24 1 21 2 17Z' fill='%23ffd646' fill-opacity='.9'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  nav a:hover::before, nav a:focus-visible::before, nav a[aria-current]::before { transform:scaleX(1); }
+  /* it paints in from the left and un-paints back toward the left (same origin both ways) */
+  @media (max-width:640px){ nav{gap:0;font-size:.95rem;} nav a{padding:.1rem .45rem;} .nav{padding:calc(var(--g) * 1) 1rem 0;} }
 </style>
