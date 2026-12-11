@@ -4,5 +4,6 @@ export const variants = [
   { slug: 'notebook', name: 'Notebook', note: 'Post-its on graph paper' },
   { slug: 'gallery', name: 'Gallery', note: 'Framed paintings on a wall' },
   { slug: 'corduroy', name: 'Corduroy', note: 'A scroll-driven notebook' },
+  { slug: 'notebook-pages', name: 'Pages', note: 'Notebook pages, one per project' },
 ] as const;
 export const defaultVariant = 'gallery';

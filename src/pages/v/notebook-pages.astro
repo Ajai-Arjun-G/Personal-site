@@ -1,0 +1,210 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const nav = [['Me', '/me'], ['Blog', '/blog'], ['Other', '/other']];
+---
+<Layout title="Ajai · notebook pages" bare>
+  <div class="stage">
+    <header class="top"><a class="logo" href="/v/notebook-pages">ajai<span>.</span></a><nav>{nav.map(([n, h]) => <a href={h}>{n}</a>)}</nav></header>
+
+    <div class="book">
+      <!-- left base page: contents -->
+      <section class="pg l">
+        <h3 class="hand">Contents</h3>
+        <ol class="hand toc"><li>Wonderla<b>1</b></li><li>Blog<b>3</b></li><li>Money<b>5</b></li></ol>
+        <p class="hand small">(scroll to turn the pages)</p>
+        <svg class="doodle" style="right:5cqw;top:6cqw;width:8cqw" viewBox="0 0 60 60"><path d="M30 6l6 17 18 1-14 11 5 18-15-10-15 10 5-18L6 24l18-1z" stroke="#e9b949" fill="#ffe27a"/><path d="M8 8l4 4M52 8l-4 4M52 52l-4-4" stroke="#c0392b"/></svg>
+        <i class="sticker" style="left:8cqw;bottom:6cqw;background:#ffd1dc;transform:rotate(-8deg)">✿</i>
+        <i class="sticker" style="left:17cqw;bottom:9cqw;background:#cfe8ff;transform:rotate(6deg)">♥</i>
+      </section>
+
+      <!-- leaf 3: Money (stays on the right; its front is the checked page) -->
+      <section class="leaf l3">
+        <div class="face front pg checked">
+          <h3 class="hand">Money</h3>
+          <div class="hand calc">
+            <p>income&nbsp;&nbsp;&nbsp;52,000</p><p>rent&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;− 18,000</p><p>food&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;− 9,400</p><p>travel&nbsp;&nbsp;&nbsp;− 3,100</p>
+            <p class="sum">left = 21,500</p>
+            <p class="f">saved% = left ÷ income</p><p class="f">= 0.41 → 41%?!</p>
+            <svg class="doodle circ" viewBox="0 0 100 40"><ellipse cx="50" cy="20" rx="46" ry="15" stroke="#c0392b"/></svg>
+          </div>
+          <i class="stain" aria-hidden="true"></i>
+          <div class="ticket receipt hand" style="left:7cqw;bottom:5cqw;--r:-4deg"><i class="washi" style="left:4cqw;top:-1.6cqw"></i>coffee ☕ 180<br/>bus 40<br/>choc 90 (oops)</div>
+          <button class="sn side hand" id="enter" type="button"><i class="hole"></i><span>open the<br/>money site →</span></button>
+        </div>
+        <div class="face back pg checked"><svg class="doodle" style="right:6cqw;top:7cqw;width:9cqw" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" stroke="#e9b949" fill="#ffe27a"/><path d="M30 18v24M24 24h10q5 0 5 5t-5 5h-10" stroke="#9b6e1d"/></svg><h3 class="hand">Money, the maths</h3><div class="hand calc"><p class="f">Σ expenses = 30,500</p><p class="f">avg/day ≈ 1,017</p><p class="f">goal: Σ → ↓</p></div></div>
+      </section>
+
+      <!-- leaf 2: Blog -->
+      <section class="leaf l2">
+        <div class="face front pg">
+          <h3 class="hand">Blog</h3>
+          <div class="hand body"><p class="dd">dear diary,</p><p>The ferris wheel, <span class="hl">finally spinning</span>.</p><p>Took me three tries to keep the carriages upright while the wheel turns. The trick was counter-rotating each one by the wheel's own angle.</p></div>
+          <svg class="doodle" style="right:14cqw;top:3cqw;width:9cqw" viewBox="0 0 60 30"><path d="M4 22C20 2 36 2 54 14M54 14l-9-1M54 14l-3 8" stroke="#c0392b"/></svg>
+          <svg class="doodle" style="right:6cqw;bottom:6cqw;width:10cqw" viewBox="0 0 60 60"><g stroke="#d9689a" fill="#ffd1dc"><circle cx="30" cy="16" r="9"/><circle cx="44" cy="28" r="9"/><circle cx="38" cy="44" r="9"/><circle cx="22" cy="44" r="9"/><circle cx="16" cy="28" r="9"/></g><circle cx="30" cy="30" r="7" fill="#ffe27a" stroke="#e9b949"/><path d="M30 50v10" stroke="#3f7d4e"/></svg>
+          <a class="sn up hand" href="/blog"><i class="hole"></i><span>read the blog</span></a>
+        </div>
+        <div class="face back pg">
+          <h3 class="hand">Blog · first palette</h3>
+          <div class="hand body"><p>Picked four colours and <span class="und">refused to add a fifth.</span></p><p>Yellow for warmth, blue for ink, red for the one thing that matters.</p></div>
+          <figure class="polaroid" style="--r:-4deg;left:30%"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#f4eddc"/><circle cx="30" cy="50" r="16" fill="#e9b949"/><circle cx="60" cy="50" r="16" fill="#3d6fb6"/><circle cx="90" cy="50" r="16" fill="#e4572e"/></svg><figcaption class="hand">the palette</figcaption><i class="pc a"></i><i class="pc b"></i><i class="washi" style="left:3cqw;top:-1.6cqw"></i></figure>
+          <i class="sticker" style="right:9cqw;bottom:9cqw;background:#ffe27a;transform:rotate(10deg)">★</i>
+        </div>
+      </section>
+
+      <!-- leaf 1: Wonderla -->
+      <section class="leaf l1">
+        <div class="face front pg">
+          <h3 class="hand">Wonderla</h3>
+          <div class="hand body"><p>A day at the park, <span class="hl">kept as a page</span>.</p><p>An animated scene, a spinning wheel, and a rating for every ride.</p></div>
+          <figure class="polaroid" style="--r:3deg;left:12%"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#f3b27a"/><circle cx="82" cy="46" r="14" fill="#ffe27a"/><path d="M0 74q30-24 60-4t60-8v38H0z" fill="#4f6f6a"/><circle cx="36" cy="46" r="20" fill="none" stroke="#2a2440" stroke-width="2"/><path d="M36 46v36M16 46h40M22 32l28 28M50 32L22 60" stroke="#2a2440" stroke-width="1.4"/></svg><figcaption class="hand">giant wheel</figcaption><i class="pc a"></i><i class="pc b"></i><i class="washi" style="left:4cqw;top:-1.6cqw"></i></figure>
+          <div class="ticket hand" style="right:7cqw;bottom:7cqw;--r:7deg">ADMIT ONE<br/><b>Wonderla</b></div>
+          <p class="margin hand">best day!! ♥</p>
+          <a class="sn up hand" href="/wonderla"><i class="hole"></i><span>visit<br/>Wonderla →</span></a>
+          <a class="sn side hand lo" href="/projects"><i class="hole"></i><span>all<br/>projects</span></a>
+        </div>
+        <div class="face back pg">
+          <h3 class="hand">Wonderla · rides</h3>
+          <ul class="hand"><li>Giant Wheel — slow and huge <b>★★★★★</b></li><li>Roller Coaster — hands up <b>★★★★☆</b></li><li>Carousel — a calm break <b>★★★☆☆</b></li><li>Drop Tower — stomach at the top <b>★★★★☆</b></li></ul>
+          <figure class="polaroid" style="--r:-3deg;left:10%"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#8fb8e8"/><path d="M10 80L40 30l30 40 20-30 20 40" stroke="#a63a2f" stroke-width="3" fill="none"/></svg><figcaption class="hand">the coaster</figcaption><i class="pc a"></i><i class="pc b"></i><i class="washi w2" style="left:6cqw;top:-1.6cqw"></i></figure>
+          <svg class="doodle" style="right:6cqw;bottom:6cqw;width:9cqw" viewBox="0 0 60 60"><path d="M30 54C6 36 6 14 20 12c6-1 10 4 10 8 0-4 4-9 10-8 14 2 14 24-10 42z" stroke="#c0392b" fill="#ffb3b3"/></svg>
+        </div>
+      </section>
+
+      <div class="spiral" aria-hidden="true"></div>
+      <div class="cover">
+        <div class="cface cfront"><div class="label hand">ajai's<br/>notebook</div><i class="band"></i><p class="open hand">scroll to open ↓</p></div>
+        <div class="cface cinside"></div>
+      </div>
+    </div>
+
+    <!-- the money site: the notebook page becomes the whole site -->
+    <div class="site" id="site">
+      <div class="sbody">
+        <p class="eyebrow">Where the money went</p>
+        <h2>See your spending as a river.</h2>
+        <p class="lead">A calm, visual way to follow income, bills and savings. Placeholder landing page for the finance project.</p>
+        <svg class="river" viewBox="0 0 600 160" aria-hidden="true"><path d="M0 20C150 20 200 10 600 24V70C200 60 150 74 0 74Z" fill="#3d6fb6" opacity=".85"/><path d="M0 74C150 74 220 100 600 80V108C220 126 150 100 0 104Z" fill="#e9b949" opacity=".9"/><path d="M0 104C160 104 240 148 600 118V156C240 160 160 130 0 132Z" fill="#d9689a" opacity=".85"/></svg>
+        <div class="cards"><div><b>Import</b><span>Drop in a statement, get tidy rows.</span></div><div><b>Flow</b><span>One picture of where it all went.</span></div><div><b>Goals</b><span>Set a target, watch the gap close.</span></div></div>
+        <button class="back hand" id="back" type="button">← back to the notebook</button>
+      </div>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const book = document.querySelector<HTMLElement>('.book')!;
+  const S = 1.1;
+  gsap.set('.book', { xPercent: -75, yPercent: -50, scale: S });
+  gsap.set('.pg.l', { opacity: 0, zIndex: 0 });
+  gsap.set('.cover', { zIndex: 10 });
+  gsap.set('.spiral', { opacity: 0 });
+  gsap.set('.l1', { zIndex: 5 }); gsap.set('.l2', { zIndex: 4 }); gsap.set('.l3', { zIndex: 3 });
+  gsap.set('.site', { opacity: 0, pointerEvents: 'none' });
+  const W = book.offsetWidth, H = book.offsetHeight;
+  const zoom = Math.max(innerWidth / (W / 2), innerHeight / H) * 1.03;
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.stage', start: 'top top', end: '+=600%', pin: true, scrub: 0.7 } });
+  tl.to('.cover', { rotateY: -180, duration: 2 }, 0.3)
+    .to('.book', { xPercent: -50, duration: 2 }, 0.3)
+    .set('.cover', { zIndex: -1 }, 1.3)
+    .to('.cover', { opacity: 0, duration: 0.01 }, 1.3)
+    .to('.spiral', { opacity: 1, duration: 0.5 }, 0.5)
+    .to('.pg.l', { opacity: 1, duration: 0.01 }, 1.3)
+    .to('.l1', { rotateY: -180, duration: 1.8 }, 3)
+    .set('.l1', { zIndex: 1 }, 3.9)
+    .set('.pg.l', { visibility: 'hidden' }, 3.9)
+    .set('.l1 .back', { visibility: 'hidden' }, 6.3)
+    .to('.l2', { rotateY: -180, duration: 1.8 }, 5.4)
+    .set('.l2', { zIndex: 2 }, 6.3)
+    .addLabel('site', 8.2)
+    .to('.book', { scale: zoom, x: -(W * 0.25 * zoom), duration: 2 }, 7.6)
+    .to('.top', { opacity: 0, duration: 0.8 }, 7.6)
+    .to('.site', { opacity: 1, pointerEvents: 'auto', duration: 0.8, ease: 'none' }, 9.2)
+    .to({}, { duration: 1 });
+  const st = tl.scrollTrigger!;
+  const goto = (label: number) => window.scrollTo({ top: st.start + (st.end - st.start) * (label / tl.duration()), behavior: 'smooth' });
+  document.getElementById('enter')!.addEventListener('click', () => goto(10.4));
+  document.getElementById('back')!.addEventListener('click', () => goto(6.8));
+</script>
+<style is:global>
+  body { background:#faf8f2; overflow-x:hidden; }
+</style>
+<style>
+  .stage { position:relative; height:100vh; overflow:hidden; perspective:2200px; background:radial-gradient(ellipse at 50% 40%,#fffdf8,#f3eee2); }
+  .top { position:absolute; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 2rem; font-family:var(--font-logo); }
+  .logo { font-weight:700; font-size:1.5rem; color:var(--ink); text-decoration:none; } .logo span { color:var(--accent); }
+  .top nav { display:flex; gap:1.4rem; } .top nav a { color:var(--ink); text-decoration:none; font-weight:600; } .top nav a:hover { color:var(--accent); }
+  .book { position:absolute; left:50%; top:50%; width:min(78vw,1000px,calc(76vh * 1.5)); aspect-ratio:3/2; container-type:inline-size; }
+  .pg { position:absolute; top:0; height:100%; width:50%; background:#fbf8ef; padding:5cqw 4cqw 4cqw 6cqw;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 3.2cqw,#cfe0f0 3.2cqw calc(3.2cqw + 1px)); background-position:0 4cqw; }
+  .pg::after { content:''; position:absolute; top:0; bottom:0; left:4.2cqw; width:1px; background:#e8a0a0; opacity:.7; }
+  .pg.checked { background-image:repeating-linear-gradient(to bottom,transparent 0 3.2cqw,#b9d9c6 3.2cqw calc(3.2cqw + 1px)),repeating-linear-gradient(90deg,transparent 0 3.2cqw,#b9d9c6 3.2cqw calc(3.2cqw + 1px)); background-position:0 0; }
+  .pg.checked::after { display:none; }
+  .pg.l { left:0; box-shadow:inset -3cqw 0 4cqw -2cqw rgba(0,0,0,.18); border-radius:.6cqw 0 0 .6cqw; }
+  .hand { font-family:var(--font-hand); font-weight:600; color:#2c3a6b; }
+  .pg h3 { margin:0 0 1cqw; font-size:4.4cqw; line-height:6.4cqw; font-family:var(--font-hand); color:#2c3a6b; }
+  .body p { margin:0; font-size:2.6cqw; line-height:3.2cqw; }
+  .pg ul,.pg ol { list-style:none; padding:0; margin:1cqw 0 0; font-size:2.6cqw; line-height:3.2cqw; }
+  .toc li { display:flex; justify-content:space-between; border-bottom:.3cqw dotted #8a9ac8; } .toc b { font-weight:600; }
+  .small { font-size:2.2cqw; color:#6a7aa8; margin-top:3cqw; }
+  .calc { font-size:2.8cqw; line-height:3.2cqw; } .calc p { margin:0; } .calc .sum { border-top:.3cqw solid #2c3a6b; width:60%; color:#c0392b; } .calc .f { color:#3d6fb6; font-style:italic; }
+  .polaroid { position:absolute; bottom:5cqw; width:15cqw; margin:0; padding:1cqw 1cqw 0; background:#fff; transform:rotate(var(--r)); box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.3); }
+  .polaroid svg { display:block; width:100%; filter:sepia(.35) saturate(.9); } .polaroid figcaption { font-size:1.9cqw; text-align:center; line-height:3.6cqw; }
+  .pc { position:absolute; width:1.4cqw; height:1.4cqw; background:#1d1d1d; } .pc.a { left:.9cqw; top:.9cqw; clip-path:polygon(0 0,100% 0,0 100%); } .pc.b { right:.9cqw; top:.9cqw; clip-path:polygon(0 0,100% 0,100% 100%); }
+  .leaf { position:absolute; top:0; right:0; width:50%; height:100%; transform-origin:left center; transform-style:preserve-3d; }
+  .leaf .face { position:absolute; inset:0; width:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .leaf .front { border-radius:0 .6cqw .6cqw 0; box-shadow:inset 3cqw 0 4cqw -2cqw rgba(0,0,0,.18); }
+  .leaf .back { transform:rotateY(180deg); border-radius:.6cqw 0 0 .6cqw; box-shadow:inset -3cqw 0 4cqw -2cqw rgba(0,0,0,.18); }
+  /* sticky notes stuck straight to the page edge, sticking out past it, with a punch hole and a curled bottom */
+  .sn { position:absolute; width:12cqw; aspect-ratio:1; display:grid; place-items:center; border:0; padding:0; text-decoration:none; background-color:#ffe66d; color:#2c3a6b; font-size:2.4cqw; line-height:2.6cqw; text-align:center; cursor:pointer;
+    clip-path:polygon(0 0,100% 0,99% 62%,100% 88%,86% 100%,55% 97%,28% 100%,2% 98%,0 72%); filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.25));
+    background-image:linear-gradient(172deg,rgba(255,255,255,.25),rgba(0,0,0,.05) 70%),linear-gradient(to top,rgba(0,0,0,.14),transparent 22%); transition:transform .2s; }
+  .sn.up { top:-2.6cqw; right:2cqw; transform:rotate(-4deg); background-color:#ffe66d; }
+  .sn.side { right:-3.4cqw; top:30cqw; transform:rotate(5deg); background-color:#a8d8ff; }
+  .sn.side.lo { top:18cqw; background-color:#ff9aa2; }
+  .sn:hover { transform:rotate(0) scale(1.06); }
+  .hole { position:absolute; top:5%; left:50%; width:4%; aspect-ratio:1; transform:translateX(-50%); border-radius:50%; background:#fbf8ef; box-shadow:inset 0 .15cqw .3cqw rgba(0,0,0,.45); }
+  .cover { position:absolute; left:50%; top:-1cqw; width:50%; height:calc(100% + 2cqw); transform-origin:left center; transform-style:preserve-3d; }
+  .cface { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:0 1.4cqw 1.4cqw 0; }
+  .cfront { background:repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 .35cqw,rgba(0,0,0,.16) .35cqw .7cqw),linear-gradient(120deg,#35569a,#233f78); box-shadow:inset 1.6cqw 0 2cqw -1cqw rgba(0,0,0,.5), 0 2cqw 4cqw rgba(30,20,10,.4); }
+  .cfront::before { content:''; position:absolute; inset:1.2cqw 1.2cqw 1.2cqw 2.2cqw; border:.25cqw dashed rgba(255,255,255,.35); border-radius:.8cqw; }
+  .band { position:absolute; right:5cqw; top:0; bottom:0; width:2cqw; background:#16244a; box-shadow:0 0 .6cqw rgba(0,0,0,.5); }
+  .label { position:absolute; left:9cqw; top:13cqw; padding:1.4cqw 2.4cqw; background:#f6efd9; border-radius:.4cqw; color:#2c3a6b; font-size:4.4cqw; line-height:4.6cqw; transform:rotate(-2deg); box-shadow:0 .3cqw .8cqw rgba(0,0,0,.35); }
+  .open { position:absolute; left:9cqw; bottom:5cqw; margin:0; color:#f6efd9; font-size:2.6cqw; animation:nudge 1.8s ease-in-out infinite; } @keyframes nudge { 50%{transform:translateY(.8cqw)} }
+  .cinside { transform:rotateY(180deg); border-radius:1.4cqw 0 0 1.4cqw; background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 .35cqw,rgba(0,0,0,.12) .35cqw .7cqw),#2a4a88; box-shadow:inset -2cqw 0 3cqw -1cqw rgba(0,0,0,.4); }
+
+  /* scrapbook bits */
+  .doodle { position:absolute; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+  .doodle.circ { left:2cqw; bottom:calc(100% - 100%); position:relative; width:25cqw; height:8cqw; margin:-6.4cqw 0 0 -1cqw; }
+  .sticker { position:absolute; width:7cqw; height:7cqw; border-radius:50%; display:grid; place-items:center; font:normal 3.6cqw/1 var(--font-body); color:#fff; border:.5cqw solid #fff; box-shadow:0 .3cqw .7cqw rgba(0,0,0,.3); }
+  .washi { position:absolute; width:9cqw; height:2.6cqw; transform:rotate(-6deg); opacity:.9; background:repeating-linear-gradient(135deg,#f5b8c9 0 .8cqw,#fde3ea .8cqw 1.6cqw); box-shadow:0 .1cqw .3cqw rgba(0,0,0,.2); clip-path:polygon(0 8%,3% 0,6% 10%,100% 0,97% 50%,100% 94%,4% 100%,0 60%); }
+  .washi.w2 { background:repeating-linear-gradient(135deg,#9bd0c4 0 .8cqw,#d9f0ea .8cqw 1.6cqw); transform:rotate(5deg); }
+  .ticket { position:absolute; padding:1.2cqw 2cqw; background:#f3d9a4; color:#7a3b1e; font-size:2.2cqw; line-height:2.6cqw; text-align:center; transform:rotate(var(--r)); box-shadow:0 .3cqw .7cqw rgba(0,0,0,.28);
+    -webkit-mask:radial-gradient(circle at 0 50%,transparent 1.1cqw,#000 1.15cqw) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 1.1cqw,#000 1.15cqw) right/51% 100% no-repeat; mask:radial-gradient(circle at 0 50%,transparent 1.1cqw,#000 1.15cqw) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 1.1cqw,#000 1.15cqw) right/51% 100% no-repeat; }
+  .ticket.receipt { background:#fffdf4; color:#2c3a6b; text-align:left; -webkit-mask:none; mask:none; clip-path:polygon(0 0,100% 0,100% 94%,92% 100%,84% 94%,76% 100%,68% 94%,60% 100%,52% 94%,44% 100%,36% 94%,28% 100%,20% 94%,12% 100%,4% 94%,0 100%); padding:1.6cqw 2.2cqw 2.4cqw; }
+  .hl { background:linear-gradient(transparent 55%,rgba(255,226,90,.85) 55% 92%,transparent 92%); padding:0 .3cqw; }
+  .und { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3q3-3 6 0t6 0 6 0 6 0' fill='none' stroke='%23c0392b' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom/1.8cqw .5cqw; padding-bottom:.6cqw; }
+  .margin { position:absolute; left:4.6cqw; top:12cqw; margin:0; transform:rotate(-90deg) translateX(-100%); transform-origin:left top; font-size:2.4cqw; color:#c0392b; }
+  .dd { color:#c0392b; font-size:2.4cqw; } .body p:nth-child(2n) { transform:rotate(-.5deg); } .body p:nth-child(3n) { transform:rotate(.4deg) translateX(.4cqw); }
+  .pg ul b { color:#e9b949; font-weight:600; letter-spacing:.1cqw; margin-left:.6cqw; }
+  .stain { position:absolute; right:8cqw; bottom:7cqw; width:11cqw; height:11cqw; border-radius:50%; border:.7cqw solid rgba(140,90,40,.22); box-shadow:inset 0 0 1.2cqw rgba(140,90,40,.15); transform:scaleY(.94); }
+  /* spiral binding down the gutter */
+  .spiral { position:absolute; left:50%; top:-1cqw; bottom:-1cqw; width:6cqw; margin-left:-3cqw; z-index:30; pointer-events:none;
+    background:radial-gradient(ellipse 1.2cqw .9cqw at 50% 50%,#2b2b33 0 70%,transparent 75%) 0 0/100% 4.2cqw repeat-y; }
+  .spiral::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(to bottom,transparent 0 .6cqw,rgba(255,255,255,.0) .6cqw 1cqw,transparent 1cqw 4.2cqw); }
+  .spiral::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(to bottom,transparent 0 .3cqw,#c9ced6 .3cqw .7cqw,#6d7480 .7cqw 1.1cqw,transparent 1.1cqw 4.2cqw); -webkit-mask:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%); mask:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%); border-radius:1cqw; }
+  .site .eyebrow { }
+  /* the money site */
+  .site { position:absolute; inset:0; z-index:15; display:grid; place-items:center; overflow:auto; font-family:var(--font-logo);
+    background-color:#fbf8ef; background-image:repeating-linear-gradient(to bottom,transparent 0 40px,#b9d9c6 40px 41px),repeating-linear-gradient(90deg,transparent 0 40px,#b9d9c6 40px 41px); }
+  .sbody { max-width:46rem; padding:5rem 1.5rem 3rem; text-align:center; }
+  .eyebrow { text-transform:uppercase; letter-spacing:.14em; font-size:.8rem; color:#3d6fb6; margin:0 0 .6rem; }
+  .sbody h2 { font-size:clamp(2.2rem,6vw,3.8rem); line-height:1.05; margin:0 0 1rem; letter-spacing:-.02em; }
+  .lead { color:#4a5b6a; font-family:var(--font-body); font-size:1.15rem; line-height:1.5; margin:0 auto 1.6rem; max-width:34rem; }
+  .river { width:100%; max-width:34rem; margin:0 auto 1.6rem; display:block; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; text-align:left; }
+  .cards div { background:#fff; border:2px solid var(--ink); border-radius:10px; padding:.9rem 1rem; box-shadow:4px 4px 0 #3d6fb6; } .cards b { display:block; margin-bottom:.3rem; } .cards span { font:.9rem/1.35 var(--font-body); color:#4a5b6a; }
+  .back { margin-top:1.8rem; font-size:1.6rem; background:none; border:0; cursor:pointer; color:#c0392b; }
+  @media (max-width:640px){ .top{padding:.8rem 1rem} .top nav{gap:.8rem} .cards{grid-template-columns:1fr} }
+</style>
