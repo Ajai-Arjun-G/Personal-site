@@ -1,0 +1,190 @@
+---
+import '@fontsource-variable/fredoka';
+import Layout from '../../layouts/Layout.astro';
+const nav = [['Me', '/me'], ['Blog', '/blog'], ['Other', '/other']];
+// One dot per page or project. `href` null = not built yet.
+const pages = [
+  { id: 'wonderla', name: 'Wonderla', kind: 'Project', color: '#ff6b5b', ink: '#fff', href: '/wonderla', blurb: 'An amusement park at golden hour, with a wheel that really spins and a rating for every ride.', bullets: ['Animated SVG park scene', 'Ferris wheel with upright carriages', 'Ride ratings and notes'] },
+  { id: 'carbon', name: 'Carbon footprint', kind: 'Project', color: '#2fae78', ink: '#fff', href: null, blurb: 'Trips and appliances, counted in kilos of CO₂. A small, honest dashboard.', bullets: ['Trip emissions by vehicle', 'Appliance estimates', 'Nothing preachy, just numbers'] },
+  { id: 'cinema', name: 'Cinema hall of fame', kind: 'Project', color: '#8a5cf6', ink: '#fff', href: null, blurb: 'A shrine to favourite films, hung like posters in a velvet hall.', bullets: ['Posters on the wall', 'Why each one made it', 'A rotating spotlight'] },
+  { id: 'money', name: 'Where the money went', kind: 'Project', color: '#f4b73f', ink: '#2a2110', href: null, blurb: 'Statements in, a river of spending out. Personal finance you can actually see.', bullets: ['Import a statement', 'One picture of the flow', 'Goals and gaps'] },
+  { id: 'blog', name: 'Blog', kind: 'Page', color: '#3b82f6', ink: '#fff', href: '/blog', blurb: 'Notes, drafts and write-ups, kept like pages in a notebook.', bullets: ['Builds and experiments', 'Pens, paint and palettes', 'Food, eaten and rated'] },
+  { id: 'me', name: 'Me', kind: 'Page', color: '#ec6aa6', ink: '#fff', href: '/me', blurb: 'Creative at heart, curious about tech, with a soft spot for confectionery.', bullets: ['Who I am', 'What I make', 'Say hello'] },
+];
+---
+<Layout title="Ajai · dots" bare>
+  <canvas id="cv"></canvas>
+  <header class="hd" id="hd"><a class="logo" href="/v/dots">ajai<span>.</span></a><nav>{nav.map(([n, h]) => <a href={h}>{n}</a>)}</nav></header>
+  <p class="hint" id="hint">scroll ↓</p>
+  <aside class="panel" id="panel"><p class="kicker" id="pk"></p><h2 id="pt"></h2><p id="pb"></p><p class="go">scroll to go in ↓</p><button type="button" id="pback">← all the dots</button></aside>
+  <div class="fill" id="fill"><div class="page" id="page"><p class="kicker" id="gk"></p><h2 id="gt"></h2><p class="lead" id="gb"></p><ul id="gl"></ul><div class="cta"><a id="go" class="btn" href="#">Open</a><button type="button" id="gback">← back to the dots</button></div></div></div>
+  <script id="dots-data" type="application/json" set:html={JSON.stringify(pages)}></script>
+</Layout>
+<script>
+  import { gsap } from 'gsap';
+  type Page = { id:string; name:string; kind:string; color:string; ink:string; href:string|null; blurb:string; bullets:string[] };
+  const pages: Page[] = JSON.parse(document.getElementById('dots-data')!.textContent!);
+  const cv = document.getElementById('cv') as HTMLCanvasElement, ctx = cv.getContext('2d')!;
+  const $ = (id: string) => document.getElementById(id)!;
+  const clamp = (v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
+  const lerp = (a:number,b:number,t:number)=>a+(b-a)*t;
+  const smooth = (t:number)=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+  const palette = ['#ff6b5b','#f4b73f','#2fae78','#3b82f6','#8a5cf6','#ec6aa6'];
+  const FONT = "'Fredoka Variable', 'Fredoka', system-ui, sans-serif";
+  type Dot = { nx:number; ny:number; dx:number; dy:number; c:string; r0:number; r1:number; ph:number; big:number };
+  let vw=0, vh=0, dpr=1, step=10, dots: Dot[] = [], bigs: Dot[] = [];
+  // state: P 0 = name, 1 = dots. F focus on a dot. E entering the dot's page. All are eased toward their targets.
+  const S = { P:1, F:0, E:0, smallA:0, big:[0,0,0,0,0,0], hdr:0 };
+  const T = { P:1, F:0, E:0 };
+  let fi = 0, ready = false, focusedAt = 0, hover = -1;
+
+  function build() {
+    vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = vw*dpr; cv.height = vh*dpr; cv.style.width = vw+'px'; cv.style.height = vh+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
+    const off = document.createElement('canvas'); off.width = vw; off.height = vh;
+    const o = off.getContext('2d', { willReadFrequently: true })!;
+    let fs = Math.min(vw*0.45, vh*0.55);
+    o.font = `700 ${fs}px ${FONT}`;
+    const w = o.measureText('ajai.').width; fs *= Math.min(1, (vw*0.8)/w);
+    o.font = `700 ${fs}px ${FONT}`; o.textAlign = 'center'; o.textBaseline = 'alphabetic';
+    const m = o.measureText('ajai.'); o.fillText('ajai.', vw/2, vh/2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent)/2);
+    step = Math.max(7, Math.round(fs/20));
+    const img = o.getImageData(0,0,vw,vh).data, pts: [number,number][] = [];
+    for (let y = step/2; y < vh; y += step) for (let x = step/2; x < vw; x += step) if (img[((y|0)*vw + (x|0))*4 + 3] > 128) pts.push([x,y]);
+    const portrait = vh > vw;
+    const cols = portrait ? 2 : 3, rows = portrait ? 3 : 2;
+    const bigR = Math.min(vw/(cols*2.6), vh/(rows*2.6), 90);
+    const step6 = Math.floor(pts.length/6);
+    dots = pts.map((p,i) => {
+      const ph = Math.random()*Math.PI*2, r = 2.5 + Math.random()*2.5;
+      return { nx:p[0], ny:p[1], dx:Math.random()*vw, dy:Math.random()*vh, c:palette[(i*7)%6], r0:step*0.52, r1:r, ph, big:-1 };
+    });
+    bigs = pages.map((pg, j) => {
+      const d = dots[Math.min(dots.length-1, Math.floor(step6*(j+.5)))];
+      const cx = (j % cols + .5) * (vw/cols) + (Math.random()-.5)*vw*0.04, cy = (Math.floor(j/cols) + .5) * (vh/rows) + vh*0.03 + (Math.random()-.5)*vh*0.04;
+      d.big = j; d.c = pg.color; d.dx = cx; d.dy = cy; d.r0 = step*0.8; d.r1 = bigR; return d;
+    });
+  }
+
+  // camera: screen = (pos - C) * z + Sx; C slides from the screen centre to the focused dot, Sx from centre to the "side" spot
+  function cam() {
+    const b = bigs[fi];
+    const portrait = vh > vw;
+    const tx = portrait ? vw*0.5 : vw*0.3, ty = portrait ? vh*0.3 : vh*0.5;
+    const zf = (Math.min(vw,vh)*(portrait?0.2:0.26)) / b.r1;
+    const zi = 1 + S.F*(zf-1);
+    const ze = S.E < .5 ? lerp(1, 2.2, smooth(S.E/.5)) : lerp(2.2, 1, smooth((S.E-.5)/.5));
+    return { z: zi*ze, cx: lerp(vw/2, b.dx, S.F), cy: lerp(vh/2, b.dy, S.F), sx: lerp(vw/2, tx, S.F), sy: lerp(vh/2, ty, S.F) };
+  }
+  function pos(d: Dot, t: number, eP: number) {
+    const wob = eP*(d.big>=0 ? 5 : 9);
+    return [lerp(d.nx,d.dx,eP) + Math.sin(t*0.0006+d.ph)*wob, lerp(d.ny,d.dy,eP) + Math.cos(t*0.0007+d.ph*1.3)*wob] as const;
+  }
+  function frame(t: number) {
+    // ease actual values toward targets
+    S.P += (T.P - S.P)*0.1; S.F += (T.F - S.F)*0.1; S.E += (T.E - S.E)*0.12;
+    if (Math.abs(S.P-T.P)<.0005) S.P = T.P; if (Math.abs(S.F-T.F)<.0005) S.F = T.F; if (Math.abs(S.E-T.E)<.0005) S.E = T.E;
+    const eP = smooth(S.P), c = cam();
+    ctx.fillStyle = '#f6f3ec'; ctx.fillRect(0,0,vw,vh);
+    ctx.fillStyle = bigs[fi].c; ctx.globalAlpha = 0.1*S.F; ctx.fillRect(0,0,vw,vh);
+    // small dots first, big dots on top
+    for (const d of dots) {
+      if (d.big >= 0) continue;
+      const [x,y] = pos(d,t,eP); const sx = (x-c.cx)*c.z + c.sx, sy = (y-c.cy)*c.z + c.sy;
+      const r = lerp(d.r0,d.r1,eP)*c.z; if (sx<-r||sy<-r||sx>vw+r||sy>vh+r) continue;
+      ctx.globalAlpha = S.smallA*lerp(1,0.5,eP)*(1-0.7*S.F); ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(sx,sy,r,0,6.2832); ctx.fill();
+    }
+    let h = -1; const mxy = (window as any).__m as [number,number]|undefined;
+    for (let j = 0; j < bigs.length; j++) {
+      const d = bigs[j]; const [x,y] = pos(d,t,eP); const sx = (x-c.cx)*c.z + c.sx, sy = (y-c.cy)*c.z + c.sy;
+      const grow = (hover === j && S.F < .05) ? 1.1 : 1;
+      const r = lerp(d.r0,d.r1,eP)*c.z*S.big[j]*grow;
+      (d as any).sx = sx; (d as any).sy = sy; (d as any).sr = r;
+      ctx.globalAlpha = (j === fi ? 1 : 1 - 0.85*S.F); ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(sx,sy,Math.max(0,r),0,6.2832); ctx.fill();
+      if (eP > .85 && S.F < .3 && S.big[j] > .95) { ctx.globalAlpha = (eP-.85)/.15*(1-S.F/.3); ctx.fillStyle = '#2c2a26'; ctx.font = `600 ${Math.max(12,Math.min(16,vw/60))}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(pages[j].name, sx, sy + r + 22); }
+    }
+    ctx.globalAlpha = 1;
+    // panel and page
+    const pa = smooth((S.F-.75)/.25)*(1-smooth(S.E/.3));
+    const panel = $('panel'); panel.style.opacity = String(pa); panel.style.pointerEvents = pa > .5 ? 'auto' : 'none'; panel.style.transform = `translate(${(1-pa)*30}px, ${panel.dataset.p ? '0' : '0'})`;
+    const b = bigs[fi] as any, fill = $('fill');
+    if (S.E > .5) {
+      const u = smooth((S.E-.5)/.5), R = lerp(Math.max(b.sr,1), Math.hypot(vw,vh), u);
+      fill.style.display = 'block'; fill.style.clipPath = `circle(${R}px at ${b.sx}px ${b.sy}px)`;
+      $('page').style.opacity = String(smooth((S.E-.8)/.2)); fill.style.pointerEvents = S.E > .97 ? 'auto' : 'none';
+    } else { fill.style.display = 'none'; }
+    $('hd').style.opacity = String(S.hdr*(1-smooth(S.E/.3)));
+    $('hint').style.opacity = String(ready ? (S.P < .05 ? 1 : (S.P > .95 && S.F < .05 ? 1 : 0)) : 0);
+    $('hint').textContent = S.P < .5 ? 'scroll ↓' : 'click a dot';
+    requestAnimationFrame(frame);
+  }
+
+  function setPage(j: number) {
+    const p = pages[j]; fi = j;
+    $('pk').textContent = p.kind; $('pt').textContent = p.name; $('pb').textContent = p.blurb;
+    $('pk').style.color = p.color; $('pt').style.color = p.color;
+    $('gk').textContent = p.kind; $('gt').textContent = p.name; $('gb').textContent = p.blurb;
+    $('gl').innerHTML = p.bullets.map(b => `<li>${b}</li>`).join('');
+    const fill = $('fill'); fill.style.background = p.color; fill.style.color = p.ink; fill.style.setProperty('--ink', p.ink);
+    const go = $('go') as HTMLAnchorElement;
+    if (p.href) { go.href = p.href; go.textContent = 'Open ' + p.name + ' →'; go.classList.remove('off'); } else { go.removeAttribute('href'); go.textContent = 'Coming soon'; go.classList.add('off'); }
+  }
+  function focus(j: number) { setPage(j); T.P = 1; T.F = 1; T.E = 0; focusedAt = performance.now(); }
+  function back() { T.E = 0; T.F = 0; }
+  function input(dy: number) {
+    if (!ready) return;
+    if (T.F < .5) { T.P = clamp(T.P + dy*0.0012, 0, 1); }
+    else if (dy < 0 && T.E <= 0.001) { if (performance.now() - focusedAt > 700) back(); }
+    else T.E = clamp(T.E + dy*0.0012, 0, 1);
+  }
+  function hit(x: number, y: number) {
+    if (S.F > .05 || S.P < .9) return -1;
+    for (let j = bigs.length-1; j >= 0; j--) { const b = bigs[j] as any; if (Math.hypot(x-b.sx, y-b.sy) <= b.sr) return j; }
+    return -1;
+  }
+  addEventListener('wheel', e => { e.preventDefault(); input(e.deltaY); }, { passive:false });
+  let ty = 0; addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive:true });
+  addEventListener('touchmove', e => { const y = e.touches[0].clientY; input((ty - y)*2.2); ty = y; }, { passive:true });
+  addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); input(140); } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); input(-140); } else if (e.key === 'Escape') back(); });
+  addEventListener('pointermove', e => { hover = hit(e.clientX, e.clientY); cv.style.cursor = hover >= 0 ? 'pointer' : 'default'; });
+  cv.addEventListener('click', e => { const j = hit(e.clientX, e.clientY); if (j >= 0) focus(j); });
+  $('pback').addEventListener('click', back); $('gback').addEventListener('click', () => { T.E = 0; });
+  let rt: number; addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(build, 200); });
+
+  (async () => {
+    try { await document.fonts.load(`700 200px 'Fredoka Variable'`); await document.fonts.load(`600 16px 'Fredoka Variable'`); } catch {}
+    build(); setPage(0);
+    requestAnimationFrame(frame);
+    // intro: the page dots pop in one at a time, then everything gathers into the name
+    const tl = gsap.timeline();
+    pages.forEach((_, j) => tl.to(S.big, { [j]: 1, duration: 0.45, ease: 'back.out(2.2)' }, 0.3 + j*0.4));
+    tl.to(S, { smallA: 1, duration: 0.6 }, 2.9).to(T, { P: 0, duration: 1.6, ease: 'power3.inOut' }, 3.0).to(S, { hdr: 1, duration: 0.8 }, 4.2)
+      .add(() => { ready = true; }, 4.3);
+    (window as any).__dots = { S, T, focus, input, pages };
+  })();
+</script>
+<style is:global>
+  html, body { height:100%; overflow:hidden; background:#f6f3ec; overscroll-behavior:none; }
+</style>
+<style>
+  #cv { position:fixed; inset:0; display:block; }
+  .hd { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 2rem; opacity:0; font-family:'Fredoka Variable',var(--font-logo); }
+  .logo { font-weight:700; font-size:1.6rem; color:#2c2a26; text-decoration:none; } .logo span { color:#ff6b5b; }
+  .hd nav { display:flex; gap:1.4rem; } .hd nav a { color:#2c2a26; text-decoration:none; font-weight:500; } .hd nav a:hover { color:#ff6b5b; }
+  .hint { position:fixed; left:0; right:0; top:4.2rem; text-align:center; margin:0; color:#8a8579; font:500 1rem 'Fredoka Variable',sans-serif; opacity:0; transition:opacity .4s; pointer-events:none; animation:bob 1.8s ease-in-out infinite; } @keyframes bob { 50%{transform:translateY(6px)} }
+  .panel { position:fixed; z-index:15; right:7vw; top:50%; width:min(26rem,38vw); margin-top:-9rem; opacity:0; pointer-events:none; font-family:'Fredoka Variable',sans-serif; color:#2c2a26; }
+  .kicker { text-transform:uppercase; letter-spacing:.16em; font-weight:600; font-size:.8rem; margin:0 0 .4rem; }
+  .panel h2 { font-size:clamp(2rem,4.4vw,3.4rem); line-height:1.02; margin:0 0 1rem; font-family:inherit; }
+  .panel p#pb { font-size:1.1rem; line-height:1.5; margin:0 0 1.2rem; color:#4a463f; }
+  .go { color:#8a8579; margin:0 0 .8rem; } .panel button { font:500 .95rem 'Fredoka Variable',sans-serif; background:none; border:0; color:#2c2a26; cursor:pointer; padding:0; text-decoration:underline; }
+  .fill { position:fixed; inset:0; z-index:30; display:none; font-family:'Fredoka Variable',sans-serif; overflow:auto; }
+  .page { min-height:100%; display:grid; align-content:center; justify-items:start; padding:6rem max(7vw,1.5rem); max-width:62rem; margin:0 auto; }
+  .page .kicker { opacity:.8; } .page h2 { font-size:clamp(2.6rem,8vw,6rem); line-height:1; margin:0 0 1.2rem; font-family:inherit; }
+  .lead { font-size:clamp(1.1rem,2.4vw,1.5rem); line-height:1.45; max-width:34rem; margin:0 0 1.4rem; }
+  .page ul { list-style:none; padding:0; margin:0 0 2rem; display:grid; gap:.5rem; font-size:1.15rem; } .page li::before { content:'● '; opacity:.6; font-size:.7em; }
+  .cta { display:flex; gap:1.4rem; align-items:center; flex-wrap:wrap; }
+  .btn { background:#fff; color:#222; padding:.8rem 1.6rem; border-radius:99px; text-decoration:none; font-weight:600; font-size:1.05rem; }
+  .fill[style] .btn { mix-blend-mode:normal; } .btn.off { opacity:.55; pointer-events:none; }
+  .cta button { background:none; border:0; color:inherit; font:500 1rem 'Fredoka Variable',sans-serif; cursor:pointer; text-decoration:underline; }
+  @media (max-width:700px){ .panel { right:6vw; left:6vw; top:auto; bottom:5vh; width:auto; margin-top:0; } .hd { padding:.8rem 1rem; } .hd nav { gap:.9rem; } }
+</style>
