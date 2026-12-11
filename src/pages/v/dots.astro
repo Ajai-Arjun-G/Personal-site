@@ -101,7 +101,7 @@ const pages = [
     S.P += (T.P - S.P)*0.1; S.F += (T.F - S.F)*0.1; S.E += (T.E - S.E)*0.12;
     if (Math.abs(S.P-T.P)<.0005) S.P = T.P; if (Math.abs(S.F-T.F)<.0005) S.F = T.F; if (Math.abs(S.E-T.E)<.0005) S.E = T.E;
     const eP = smooth(S.P), c = cam();
-    ctx.fillStyle = '#f6f3ec'; ctx.fillRect(0,0,vw,vh);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,vw,vh);
     ctx.fillStyle = bigs[fi].c; ctx.globalAlpha = 0.1*S.F; ctx.fillRect(0,0,vw,vh);
     // small dots: full while the name forms, then almost invisible twinkling stars that light up near the cursor
     const star = smooth((S.P - .04)/.16), mx = (window as any).__mx ?? -999, my = (window as any).__my ?? -999;
@@ -196,7 +196,7 @@ const pages = [
   })();
 </script>
 <style is:global>
-  html, body { height:100%; overflow:hidden; background:#f6f3ec; overscroll-behavior:none; }
+  html, body { height:100%; overflow:hidden; background:#ffffff; overscroll-behavior:none; }
 </style>
 <style>
   #cv { position:fixed; inset:0; display:block; }
