@@ -1,12 +1,13 @@
 ---
 const links = [['/', 'Home'], ['/me', 'Me'], ['/blog', 'Blog'], ['/other', 'Other']];
 const path = Astro.url.pathname;
+const home = path.startsWith('/v/') ? path : '/'; // stay on the current variant
 ---
 <header class="nav">
-  <a class="brand" href="/">ajai<span>.</span></a>
+  <a class="brand" href={home}>ajai<span>.</span></a>
   <nav>
     {links.map(([href, label]) => (
-      <a href={href} aria-current={path === href || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+      <a href={href === '/' ? home : href} aria-current={path === href || (href === '/' && path.startsWith('/v/')) || (href !== '/' && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
     ))}
   </nav>
 </header>
