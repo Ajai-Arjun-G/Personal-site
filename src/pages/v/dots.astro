@@ -65,14 +65,20 @@ const pages = [
       return { nx:p[0], ny:p[1], dx:Math.random()*vw, dy:Math.random()*vh, c:grad(p[0]), r0:step*0.42, r1:1.0 + Math.random()*1.3, ph, big:-1, sp:0.5 + Math.random()*1.2, g:0 };
     });
     // the page dots pop up at scattered places, never in tidy rows
-    const spots: [number, number][] = []; let tries = 0, gap = bigR*2.7;
-    while (spots.length < pages.length) {
-      const x = vw*0.1 + Math.random()*vw*0.8, y = vh*0.2 + Math.random()*vh*0.62;
-      if (spots.every(q => Math.hypot(q[0]-x, q[1]-y) > gap) || ++tries > 400) { spots.push([x,y]); if (tries > 400) gap *= 0.85; tries = 0; }
+    const spots: [number, number][] = [];
+    const X0 = vw*0.08, X1 = vw*0.92, Y0 = Math.max(vh*0.16, 90), Y1 = vh*0.82;
+    while (spots.length < pages.length) { // best-candidate sampling: each new dot lands where it is farthest from the others
+      let best: [number, number] = [0,0], bd = -1;
+      for (let k = 0; k < 40; k++) {
+        const x = X0 + Math.random()*(X1-X0), y = Y0 + Math.random()*(Y1-Y0);
+        const md = spots.length ? Math.min(...spots.map(q => Math.hypot(q[0]-x, q[1]-y))) : 1e9;
+        if (md > bd) { bd = md; best = [x,y]; }
+      }
+      spots.push(best);
     }
     bigs = pages.map((pg, j) => {
       const d = dots[Math.min(dots.length-1, Math.floor(step6*(j+.5)))];
-      d.big = j; (d as any).nc = d.c; d.c = pg.color; d.dx = spots[j][0]; d.dy = spots[j][1]; d.r0 = step*0.42; d.r1 = bigR; return d;
+      d.big = j; (d as any).nc = d.c; d.c = pg.color; d.dx = spots[j][0]; d.dy = spots[j][1]; d.r0 = step*0.42; d.r1 = bigR*(0.55 + Math.random()*0.45); return d;
     });
   }
 
