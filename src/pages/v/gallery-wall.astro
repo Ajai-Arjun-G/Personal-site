@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 const nav = [['Me', '/me'], ['Blog', '/blog'], ['Other', '/other']];
 // World coordinates (px at zoom 1) of each painting, zig-zagging down a big wall. kind: circle | rect.
 const works = [
-  { id: 'portrait', title: 'Ajai Arjun', blurb: 'Designer and builder of things. Welcome to the wall.', href: null, x: 0, y: 0, kind: 'circle', w: 430, h: 430, wood: 'walnut', lead: true },
+  { id: 'name', title: 'Designer and builder of things', blurb: 'Welcome. Scroll to walk the wall.', href: null, x: 0, y: 0, kind: 'rect', w: 620, h: 380, wood: 'walnut', lead: true },
   { id: 'wonderla', title: 'Wonderla', blurb: 'An amusement park at golden hour.', href: '/wonderla', x: 1050, y: 760, kind: 'circle', w: 400, h: 400, wood: 'oak' },
   { id: 'carbon', title: 'Carbon footprint', blurb: 'Trips and appliances, in kilos of CO₂. Coming soon.', href: null, x: -250, y: 1520, kind: 'rect', w: 330, h: 440, wood: 'walnut' },
   { id: 'cinema', title: 'Cinema hall of fame', blurb: 'A shrine to favourite films. Coming soon.', href: null, x: -1450, y: 1500, kind: 'rect', w: 520, h: 370, wood: 'ebony' },
@@ -52,33 +52,15 @@ const OX = 2800, OY = 700;
   <svg class="map" id="map" viewBox="0 0 120 160" aria-label="Wall map"></svg>
 
   <!-- artwork, cloned into the frames by id -->
-  <template id="art-portrait"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
-    <defs><radialGradient id="pg-face" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#c58d63"/><stop offset=".7" stop-color="#a5714c"/><stop offset="1" stop-color="#7d5236"/></radialGradient><linearGradient id="pg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5c07b"/><stop offset="1" stop-color="#c9764a"/></linearGradient></defs>
-    <g filter="url(#brush)">
-      <rect width="400" height="400" fill="url(#pg-bg)"/>
-      <g opacity=".75"><path d="M-20 120 L260 20 L330 60 L40 190Z" fill="#2f6f73"/><path d="M180 300 L430 200 L430 330 L240 400Z" fill="#3b5d73" opacity=".8"/><path d="M-10 300 L140 260 L120 400 L-10 400Z" fill="#e76f51" opacity=".8"/><circle cx="330" cy="90" r="46" fill="#f4d58d" opacity=".8"/></g>
-      <path d="M40 400 C50 330 110 300 170 292 L230 292 C290 300 350 330 360 400Z" fill="#274c5e"/>
-      <path d="M170 292 L200 345 L230 292 Z" fill="#e8e2d0"/><path d="M168 290 L200 352 L180 296Z" fill="#f4efe0"/><path d="M232 290 L200 352 L222 296Z" fill="#d7d0bb"/>
-      <path d="M168 232 C170 270 180 296 200 304 C220 296 230 270 232 232Z" fill="#8a5b3d"/>
-      <path d="M168 262 C180 285 220 285 232 262 L232 284 C220 300 180 300 168 284Z" fill="#6f4730" opacity=".55"/>
-    </g>
+  <template id="art-name"><svg viewBox="0 0 560 340" preserveAspectRatio="xMidYMid slice">
+    <defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V9" stroke="#8fb3d9" stroke-width="1.2" opacity=".35"/></pattern></defs>
+    <rect width="560" height="340" fill="#f3ead6"/><rect width="560" height="340" fill="url(#hatch)" filter="url(#rough)"/>
     <g filter="url(#rough)">
-      <ellipse cx="125" cy="205" rx="13" ry="22" fill="#a2704b"/><ellipse cx="275" cy="205" rx="13" ry="22" fill="#8c5d3f"/>
-      <path d="M200 98 C262 98 282 150 278 205 C274 258 244 296 200 298 C156 296 126 258 122 205 C118 150 138 98 200 98Z" fill="url(#pg-face)"/>
-      <path d="M232 112 C272 140 282 190 272 240 C262 276 236 294 214 298 C250 270 262 200 232 112Z" fill="#5e3b26" opacity=".35"/>
-      <path d="M130 235 C140 280 170 296 200 298 C230 296 262 280 270 235 C262 258 232 274 200 274 C168 274 138 258 130 235Z" fill="#3a2a20" opacity=".22"/>
-      <path d="M120 188 C108 98 160 70 206 74 C262 76 296 112 280 190 C276 150 262 124 242 114 C200 124 160 120 138 140 C130 150 124 168 120 188Z" fill="#17120f"/>
-      <path d="M150 100 C180 84 230 84 256 102" stroke="#3b2f28" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
-      <path d="M176 92 C150 104 134 130 130 160" stroke="#2a211c" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-      <path d="M142 168 C156 158 178 157 192 164" stroke="#1a1411" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M208 164 C222 157 244 158 258 168" stroke="#1a1411" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <g><ellipse cx="166" cy="190" rx="12" ry="7" fill="#f7f1e3"/><ellipse cx="234" cy="190" rx="12" ry="7" fill="#f7f1e3"/><circle cx="167" cy="190" r="5.6" fill="#3a2418"/><circle cx="235" cy="190" r="5.6" fill="#3a2418"/><circle cx="165" cy="188" r="1.6" fill="#fff"/><circle cx="233" cy="188" r="1.6" fill="#fff"/></g>
-      <path d="M200 192 C196 214 192 226 188 232 C196 238 206 238 214 232" stroke="#7d5236" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>
-      <path d="M168 258 C184 270 216 270 232 258 C220 282 180 282 168 258Z" fill="#6e2f26"/><path d="M170 259 C186 266 214 266 230 259" stroke="#2a110d" stroke-width="2" fill="none"/><path d="M182 270 C194 274 206 274 218 270" stroke="#f3e9d8" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
-      <path d="M172 252 C188 244 212 244 228 252 C214 249 186 249 172 252Z" fill="#1a1411" opacity=".85"/>
-      <g opacity=".3" fill="#1a1411"><path d="M150 248 C158 288 182 296 200 296 C218 296 242 288 250 248 C240 276 218 284 200 284 C182 284 160 276 150 248Z"/></g>
-      <g fill="none" stroke="#17120f" stroke-width="5.5" stroke-linejoin="round"><rect x="136" y="170" width="60" height="42" rx="11"/><rect x="204" y="170" width="60" height="42" rx="11"/><path d="M196 184 C200 180 204 180 204 184"/><path d="M136 182 L120 178"/><path d="M264 182 L280 178"/></g>
-      <rect x="138" y="172" width="56" height="38" rx="9" fill="#cfe6ec" opacity=".14"/><rect x="206" y="172" width="56" height="38" rx="9" fill="#cfe6ec" opacity=".14"/>
-      <path d="M146 180 L160 176" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/><path d="M214 180 L228 176" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+      <text x="282" y="190" text-anchor="middle" font-family="Caveat, cursive" font-weight="600" font-size="132" fill="none" stroke="#c8553d" stroke-width="5" stroke-linejoin="round">Ajai Arjun</text>
+      <text x="278" y="186" text-anchor="middle" font-family="Caveat, cursive" font-weight="600" font-size="132" fill="#1d3557">Ajai Arjun</text>
+      <path d="M70 238 C170 256 270 226 372 244 C430 254 470 244 494 236" stroke="#e9b949" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <path d="M84 252 C180 266 280 240 380 256" stroke="#2f6f73" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M470 60 l8 20 22 2 -17 14 6 22 -19 -12 -19 12 6 -22 -17 -14 22 -2z" fill="#e9b949" opacity=".9"/><path d="M60 70 l5 12 13 1 -10 8 4 13 -12 -8 -12 8 4 -13 -10 -8 13 -1z" fill="#c8553d" opacity=".85"/>
     </g></svg></template>
   <template id="art-wonderla"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice"><g filter="url(#brush)">
     <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3a8c"/><stop offset=".5" stop-color="#e0607e"/><stop offset="1" stop-color="#f6b25c"/></linearGradient></defs>
@@ -169,39 +151,39 @@ const OX = 2800, OY = 700;
 </style>
 <style>
   .viewport { position:fixed; inset:0; overflow:hidden; background:#34423d; }
-  .world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform;
-    background-color:#37463f;
-    background-image:radial-gradient(ellipse 900px 700px at 50% 12%,rgba(255,240,200,.07),transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .14 0 0 0 0 .12 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .006' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23m)'/%3E%3C/svg%3E"); }
+  .world { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; background-color:#5d6a62;
+    background-image:radial-gradient(ellipse 1000px 760px at 50% 10%,rgba(255,238,200,.10),transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' seed='4' stitchTiles='stitch' result='t'/%3E%3CfeDiffuseLighting in='t' surfaceScale='2.2' diffuseConstant='1.1' lighting-color='%23a9b6ad'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='640' height='640' filter='url(%23p)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .004' numOctaves='3' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='1200' height='1200' filter='url(%23m)'/%3E%3C/svg%3E");
+    background-blend-mode:normal,multiply,normal; }
   .piece { position:absolute; transform:translate(-50%,-50%); }
   .piece figure, figure.piece { margin:0; }
-  .rf, .cf { position:relative; display:block; width:100%; height:100%; filter:drop-shadow(14px 22px 16px rgba(0,0,0,.5)); cursor:pointer; text-decoration:none; }
+  .rf, .cf { position:relative; display:block; width:100%; height:100%; filter:drop-shadow(0 3px 2px rgba(0,0,0,.55)) drop-shadow(16px 26px 18px rgba(0,0,0,.42)); cursor:pointer; text-decoration:none; }
   .filler .rf { filter:drop-shadow(6px 10px 8px rgba(0,0,0,.45)); }
   /* hardwood palettes */
   .walnut { --l:#8a5a38; --m:#5c3a22; --d:#2f1c10; --fw:26px; } .oak { --l:#d2a566; --m:#a8773f; --d:#6e4a22; --fw:24px; } .ebony { --l:#4a4642; --m:#25221f; --d:#0e0c0b; --fw:24px; }
   .gilt { --l:#f3d98a; --m:#c79a3a; --d:#7a561a; --fw:30px; } .white { --l:#fbfaf6; --m:#e3dfd3; --d:#b8b3a3; --fw:22px; }
   .filler { --fw:11px; }
   .rf .p { position:absolute; inset:0; }
-  .rf .p.t { clip-path:polygon(0 0,100% 0,calc(100% - var(--fw)) var(--fw),var(--fw) var(--fw)); background:repeating-linear-gradient(180deg,rgba(0,0,0,.07) 0 1px,transparent 1px 5px),linear-gradient(180deg,var(--l),var(--m)); }
-  .rf .p.l { clip-path:polygon(0 0,var(--fw) var(--fw),var(--fw) calc(100% - var(--fw)),0 100%); background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 5px),linear-gradient(90deg,var(--l),var(--m)); filter:brightness(.88); }
-  .rf .p.r { clip-path:polygon(100% 0,100% 100%,calc(100% - var(--fw)) calc(100% - var(--fw)),calc(100% - var(--fw)) var(--fw)); background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 5px),linear-gradient(270deg,var(--m),var(--d)); }
-  .rf .p.b { clip-path:polygon(0 100%,100% 100%,calc(100% - var(--fw)) calc(100% - var(--fw)),var(--fw) calc(100% - var(--fw))); background:repeating-linear-gradient(180deg,rgba(0,0,0,.07) 0 1px,transparent 1px 5px),linear-gradient(0deg,var(--d),var(--m)); }
+  .rf .p.t { clip-path:polygon(0 0,100% 0,calc(100% - var(--fw)) var(--fw),var(--fw) var(--fw)); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='5' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(180deg,var(--l),var(--m)); }
+  .rf .p.l { clip-path:polygon(0 0,var(--fw) var(--fw),var(--fw) calc(100% - var(--fw)),0 100%); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .006' numOctaves='5' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='200' height='400' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(90deg,var(--l),var(--m)); filter:brightness(.88); }
+  .rf .p.r { clip-path:polygon(100% 0,100% 100%,calc(100% - var(--fw)) calc(100% - var(--fw)),calc(100% - var(--fw)) var(--fw)); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.22 .006' numOctaves='5' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='200' height='400' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(270deg,var(--m),var(--d)); }
+  .rf .p.b { clip-path:polygon(0 100%,100% 100%,calc(100% - var(--fw)) calc(100% - var(--fw)),var(--fw) calc(100% - var(--fw))); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='5' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),linear-gradient(0deg,var(--d),var(--m)); }
   .rf::after { content:''; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 calc(var(--fw) - 1px) rgba(0,0,0,0); }
   .mat { position:absolute; inset:var(--fw); background:#eee7d8; padding:6%; box-shadow:inset 0 3px 8px rgba(0,0,0,.5); }
   .filler .mat { padding:8%; }
-  .well { position:relative; width:100%; height:100%; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), inset 2px 3px 8px rgba(0,0,0,.4); background:#ddd; }
+  .well { position:relative; width:100%; height:100%; overflow:hidden; box-shadow:0 0 0 3px #fbf8ee, 0 0 0 4px rgba(0,0,0,.25), inset 0 0 0 1px rgba(0,0,0,.35), inset 2px 3px 8px rgba(0,0,0,.4); background:#ddd; }
   .well svg { display:block; width:100%; height:100%; }
   .well::after { content:''; position:absolute; inset:0; pointer-events:none; mix-blend-mode:multiply; opacity:.5;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23c)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(40,20,0,.28)); }
   /* round frames: a turned wood ring */
   .cf { border-radius:50%; padding:var(--cw,0); --cw:30px; background:conic-gradient(from 200deg,var(--l),var(--m),var(--d),var(--m),var(--l),var(--m),var(--d),var(--m),var(--l)); box-shadow:inset 0 0 0 2px rgba(0,0,0,.4); }
-  .cf::before { content:''; position:absolute; inset:0; border-radius:50%; background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,.07) 0 1px,transparent 1px 5px),radial-gradient(circle at 30% 22%,rgba(255,255,255,.35),transparent 42%); pointer-events:none; mix-blend-mode:soft-light; }
+  .cf::before { content:''; position:absolute; inset:0; border-radius:50%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .22' numOctaves='5' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='400' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),radial-gradient(circle at 30% 22%,rgba(255,255,255,.4),transparent 42%); pointer-events:none; mix-blend-mode:multiply; opacity:.9; }
   .cf::after { content:''; position:absolute; inset:var(--cw); border-radius:50%; box-shadow:0 0 0 2px rgba(0,0,0,.55), inset 5px 8px 14px rgba(0,0,0,.55); pointer-events:none; }
   .cf .well { border-radius:50%; }
   .gilt.cf { --cw:34px; }
   /* picture lights and glow */
-  .lamp { position:absolute; left:50%; top:-52px; width:46%; max-width:200px; height:12px; transform:translateX(-50%); background:linear-gradient(#d8b25a,#8a6420); border-radius:6px; box-shadow:0 4px 6px rgba(0,0,0,.4); z-index:2; }
+  .lamp { position:absolute; left:50%; top:-52px; width:46%; max-width:200px; height:14px; transform:translateX(-50%); background:linear-gradient(#f2dc9a 0,#c79a3a 28%,#8a6420 60%,#5a3f12 100%); border-radius:7px 7px 5px 5px; box-shadow:0 5px 7px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.55); z-index:2; }
   .lamp i { position:absolute; left:50%; top:10px; width:230%; height:640px; transform:translateX(-50%); background:radial-gradient(ellipse 50% 60% at 50% 0%,rgba(255,236,180,.3),transparent 70%); clip-path:polygon(40% 0,60% 0,100% 100%,0 100%); pointer-events:none; opacity:.55; transition:opacity .6s; mix-blend-mode:screen; }
   .piece.work.on .lamp i { opacity:1; }
   .lamp::before { content:''; position:absolute; left:50%; top:-20px; width:4px; height:20px; background:#8a6420; transform:translateX(-50%); }
@@ -209,7 +191,7 @@ const OX = 2800, OY = 700;
   .label { position:absolute; left:50%; top:calc(100% + 40px); transform:translateX(-50%); min-width:15rem; max-width:22rem; padding:.7rem 1rem .75rem; background:#f4eee0; color:#2a2620; border:1px solid #cdbf9f; box-shadow:0 8px 14px rgba(0,0,0,.4); font-family:var(--font-logo); text-align:left; line-height:1.3; }
   .label b { display:block; font-size:1.1rem; } .label span { display:block; font:.9rem var(--font-body); color:#5b5342; margin:.15rem 0 .4rem; }
   .go { font-size:.85rem; font-weight:600; color:#a2402a; text-decoration:none; } .go.off { color:#8a8270; font-style:normal; }
-  .label.lead { min-width:22rem; text-align:center; background:#2a2620; color:#f4eee0; border-color:#6d6247; } .label.lead b { font-size:1.8rem; letter-spacing:.04em; } .label.lead span { color:#cfc3a6; } .label.lead .go { color:#e9b949; }
+  .label.lead { min-width:20rem; text-align:center; background:linear-gradient(135deg,#d9bb74,#a8812f 50%,#cfae60); color:#2a1f08; border:1px solid #6b5116; box-shadow:0 6px 12px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5); } .label.lead b { font-size:1.15rem; letter-spacing:.05em; text-transform:uppercase; } .label.lead span { color:#4a3a14; } .label.lead .go.off { display:none; }
   .vig { position:fixed; inset:0; pointer-events:none; z-index:5; background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(8,12,10,.55) 100%); }
   .hd { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:.9rem 1.8rem; font-family:var(--font-logo); }
   .logo { font-weight:700; font-size:1.3rem; color:#f1ece0; text-decoration:none; } .logo span { color:#e9b949; }
