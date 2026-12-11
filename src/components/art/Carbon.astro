@@ -1,0 +1,29 @@
+<svg viewBox="0 0 260 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="c-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc9c0"/><stop offset=".6" stop-color="#f1e7c0"/><stop offset="1" stop-color="#f7d9a0"/></linearGradient>
+  </defs>
+  <g filter="url(#paint)">
+    <rect width="260" height="340" fill="url(#c-sky)"/>
+    <circle cx="190" cy="120" r="34" fill="#fff3b8" opacity=".85"/><circle cx="190" cy="120" r="20" fill="#ffe68a"/>
+    <!-- smoke -->
+    <g class="smoke" fill="#7f8c88" opacity=".6"><circle cx="70" cy="70" r="16"/><circle cx="92" cy="52" r="20"/><circle cx="120" cy="40" r="22"/><circle cx="150" cy="30" r="20"/></g>
+    <g class="smoke s2" fill="#a2aea8" opacity=".5"><circle cx="46" cy="96" r="12"/><circle cx="60" cy="80" r="15"/></g>
+    <!-- skyline -->
+    <g fill="#8aa89a"><rect x="10" y="190" width="26" height="60"/><rect x="40" y="170" width="22" height="80"/><rect x="66" y="196" width="30" height="54"/><rect x="190" y="180" width="24" height="70"/><rect x="218" y="198" width="30" height="52"/></g>
+    <g fill="#5b6b66"><rect x="60" y="120" width="14" height="110"/><rect x="82" y="140" width="12" height="90"/><path d="M50 230 V200 H110 V230Z"/></g>
+    <path d="M0 240 Q70 190 140 235 T260 215 V340 H0Z" fill="#4c8a5a"/>
+    <path d="M0 280 Q90 245 260 272 V340 H0Z" fill="#2f6b45"/>
+    <!-- trees -->
+    <g fill="#1f4f33"><circle cx="30" cy="262" r="16"/><circle cx="48" cy="270" r="12"/><circle cx="224" cy="258" r="18"/><circle cx="206" cy="268" r="12"/></g>
+    <g fill="#6b4a2c"><rect x="28" y="270" width="4" height="14"/><rect x="222" y="268" width="4" height="16"/></g>
+    <!-- road + bus -->
+    <path d="M0 300 Q100 285 260 296 V320 Q100 312 0 322Z" fill="#4a4a52"/><path d="M10 311 Q110 298 250 308" stroke="#f4e9b8" stroke-width="2" stroke-dasharray="10 8" fill="none"/>
+    <g class="bus">
+      <rect x="70" y="262" width="128" height="40" rx="9" fill="#e9b949"/><rect x="70" y="288" width="128" height="6" fill="#c8962a"/>
+      <g fill="#cfe9ff">{[0,1,2,3,4].map(i=><rect x={78+i*23} y="270" width="18" height="14" rx="2"/>)}</g>
+      <rect x="170" y="270" width="22" height="22" rx="2" fill="#a8d1ee"/>
+      <circle cx="102" cy="304" r="9" fill="#22222a"/><circle cx="102" cy="304" r="3.5" fill="#bbb"/><circle cx="170" cy="304" r="9" fill="#22222a"/><circle cx="170" cy="304" r="3.5" fill="#bbb"/>
+    </g>
+    <g class="leaf" fill="#6bbf6a"><path d="M20 20 q10 0 10 10 q-10 0 -10 -10z"/><path d="M230 60 q10 0 10 10 q-10 0 -10 -10z"/></g>
+  </g>
+</svg>
