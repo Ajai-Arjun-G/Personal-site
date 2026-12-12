@@ -14,6 +14,7 @@ const pages = [
 ---
 <Layout title="Ajai · dots" bare>
   <canvas id="cv"></canvas>
+  <div class="grain" aria-hidden="true"></div>
   <header class="hd" id="hd"><a class="logo" href="/v/dots">ajai<span>.</span></a><nav>{nav.map(([n, h]) => <a href={h}>{n}</a>)}</nav></header>
   <p class="hint" id="hint">scroll ↓</p>
   <aside class="panel" id="panel"><p class="kicker" id="pk"></p><h2 id="pt"></h2><p id="pb"></p><p class="go">scroll to go in ↓</p><button type="button" id="pback">← all the dots</button></aside>
@@ -29,15 +30,53 @@ const pages = [
   const clamp = (v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
   const lerp = (a:number,b:number,t:number)=>a+(b-a)*t;
   const smooth = (t:number)=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-  const palette = ['#1f4e8c','#3f7fd0','#7a1f33','#a52a35','#c8372d','#6b7a2a','#8a9a3a'];
+  const palette = ['#1f4e8c','#7a1f33','#c8372d','#6b7a2a'];
+  // Riso look: flat spot inks printed on white paper. Each ink is a pre-drawn, slightly rough, speckled disc;
+  // layers multiply (overprint) and every ink sits a pixel or two off register, like a real drum-by-drum print.
+  const inkList: string[] = [];
+  const sprites = new Map<string, HTMLCanvasElement[]>();
+  const rnd = (seed:number) => () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  function makeSprite(color:string, size:number, v:number, big:boolean) {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d')!, R = rnd(1234 + v*977 + size*13 + color.length*31);
+    const m = size/2, r = m*0.94;
+    g.fillStyle = color; g.beginPath();
+    const n = 36; const ph = R()*6.28;
+    for (let i = 0; i <= n; i++) { const a = i/n*6.2832, k = 1 - 0.035*(0.5 + 0.5*Math.sin(a*3+ph)) - R()*0.02; const x = m + Math.cos(a)*r*k, y = m + Math.sin(a)*r*k; i ? g.lineTo(x,y) : g.moveTo(x,y); }
+    g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    const specks = big ? 420 : 12, sx = Math.cos(ph), sy = Math.sin(ph);
+    for (let i = 0; i < specks; i++) { // uneven ink: more gaps on one side of the disc
+      const a = R()*6.2832, d = Math.sqrt(R())*r, x = m + Math.cos(a)*d, y = m + Math.sin(a)*d;
+      const side = ((x-m)*sx + (y-m)*sy)/r*0.5 + 0.5; if (R() > 0.15 + side*0.85) continue;
+      g.globalAlpha = 0.5 + R()*0.5; g.beginPath(); g.arc(x, y, (big ? 0.6 + R()*2.4 : 0.3 + R()*0.9)*(size/(big?256:48)), 0, 6.2832); g.fill();
+    }
+    if (big) { // halftone shading: a 45° screen of holes that grows towards the lower-right edge
+      const pitch = size/22; g.globalAlpha = 1;
+      for (let gy = -size; gy < size*2; gy += pitch) for (let gx = -size; gx < size*2; gx += pitch) {
+        const x = (gx - gy)*0.7071 + m, y = (gx + gy)*0.7071 - size*0.0 - m*0 ; const X = x, Y = y - m*0;
+        const dx = X - m, dy = Y - m; if (dx*dx + dy*dy > r*r) continue;
+        const t = clamp(((dx + dy)/(r*1.414) - 0.1)/0.9, 0, 1); if (t <= 0) continue;
+        g.beginPath(); g.arc(X, Y, pitch*0.5*t*0.9, 0, 6.2832); g.fill();
+      }
+    }
+    return c;
+  }
+  function inkId(color:string) { let i = inkList.indexOf(color); if (i < 0) { inkList.push(color); i = inkList.length-1; } return i; }
+  function print(color:string, x:number, y:number, r:number, a:number, v:number) {
+    if (r < 0.25 || a < 0.01) return;
+    const i = inkId(color), big = r > 9; let set = sprites.get(color + (big?'B':'s'));
+    if (!set) { set = [0,1,2,3].map(k => makeSprite(color, big ? 256 : 48, k, big)); sprites.set(color + (big?'B':'s'), set); }
+    const ox = Math.cos(i*2.4 + 0.5)*1.6, oy = Math.sin(i*2.4 + 0.5)*1.6; // per-ink misregistration
+    ctx.globalAlpha = a; ctx.drawImage(set[v & 3], x - r + ox, y - r + oy, r*2, r*2);
+  }
   const FONT = "'Fredoka Variable', 'Fredoka', system-ui, sans-serif";
-  type Dot = { nx:number; ny:number; dx:number; dy:number; c:string; r0:number; r1:number; ph:number; big:number; sp:number; g:number };
+  type Dot = { v:number; a:number; nx:number; ny:number; dx:number; dy:number; c:string; r0:number; r1:number; ph:number; big:number; sp:number; g:number };
   let vw=0, vh=0, dpr=1, step=10, dots: Dot[] = [], bigs: Dot[] = [];
   // state: P 0 = name, 1 = dots. F focus on a dot. E entering the dot's page. All are eased toward their targets.
   const S = { P:1, F:0, E:0, smallA:0, big:[0,0,0,0,0,0], hdr:0 };
   const T = { P:1, F:0, E:0 };
   let fi = 0, ready = false, focusedAt = 0, hover = -1;
-  const trail: { x:number; y:number; t0:number; c:string; r:number }[] = []; let lastTrail = [-99,-99];
+  const trail: { x:number; y:number; t0:number; c:string; r:number; v:number }[] = []; let lastTrail = [-99,-99];
 
   function build() {
     vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
@@ -58,11 +97,12 @@ const pages = [
     const step6 = Math.floor(pts.length/6);
     const gx0 = Math.min(...pts.map(q=>q[0])), gx1 = Math.max(...pts.map(q=>q[0]));
     const stops = [[31,78,140],[122,31,51],[200,55,45],[107,122,42]];
-    const grad = (x:number) => { const u = Math.max(0, Math.min(.999, (x-gx0)/(gx1-gx0)))*(stops.length-1), k = u|0, f0 = u-k, f = (()=>{const t=Math.max(0,Math.min(1,(f0-.38)/.24)); return t*t*(3-2*t);})(), j = (Math.random()-.5)*16;
-      const m = (i:number) => Math.round(Math.max(0,Math.min(255, stops[k][i]+(stops[k+1][i]-stops[k][i])*f + j))); return `rgb(${m(0)},${m(1)},${m(2)})`; };
+    // flat spot inks only (riso can't mix): snap to the nearest ink along the name, with a ragged boundary
+    const inks = stops.map(q => `rgb(${q[0]},${q[1]},${q[2]})`);
+    const grad = (x:number) => { const u = Math.max(0, Math.min(.999, (x-gx0)/(gx1-gx0)))*(stops.length-1) + (Math.random()-.5)*0.5; return inks[clamp(Math.round(u), 0, inks.length-1)]; };
     dots = pts.map((p,i) => {
       const ph = Math.random()*Math.PI*2;
-      return { nx:p[0], ny:p[1], dx:Math.random()*vw, dy:Math.random()*vh, c:grad(p[0]), r0:step*0.42, r1:1.0 + Math.random()*1.3, ph, big:-1, sp:0.5 + Math.random()*1.2, g:0 };
+      return { nx:p[0], ny:p[1], dx:Math.random()*vw, dy:Math.random()*vh, c:grad(p[0]), v:(Math.random()*4)|0, a:0.82 + Math.random()*0.18, r0:step*0.5, r1:1.0 + Math.random()*1.3, ph, big:-1, sp:0.5 + Math.random()*1.2, g:0 };
     });
     // the page dots pop up at scattered places, never in tidy rows
     const spots: [number, number][] = [];
@@ -78,7 +118,7 @@ const pages = [
     }
     bigs = pages.map((pg, j) => {
       const d = dots[Math.min(dots.length-1, Math.floor(step6*(j+.5)))];
-      d.big = j; (d as any).nc = d.c; d.c = pg.color; d.dx = spots[j][0]; d.dy = spots[j][1]; d.r0 = step*0.42; d.r1 = bigR*(0.55 + Math.random()*0.45); return d;
+      d.big = j; (d as any).nc = d.c; d.c = pg.color; d.dx = spots[j][0]; d.dy = spots[j][1]; d.r0 = step*0.5; d.r1 = bigR*(0.55 + Math.random()*0.45); return d;
     });
   }
 
@@ -101,7 +141,8 @@ const pages = [
     S.P += (T.P - S.P)*0.1; S.F += (T.F - S.F)*0.1; S.E += (T.E - S.E)*0.12;
     if (Math.abs(S.P-T.P)<.0005) S.P = T.P; if (Math.abs(S.F-T.F)<.0005) S.F = T.F; if (Math.abs(S.E-T.E)<.0005) S.E = T.E;
     const eP = smooth(S.P), c = cam();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,vw,vh);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,vw,vh);
+    ctx.globalCompositeOperation = 'multiply'; // overprint: layers darken each other like wet ink
     ctx.fillStyle = bigs[fi].c; ctx.globalAlpha = 0.1*S.F; ctx.fillRect(0,0,vw,vh);
     // small dots: full while the name forms, then almost invisible twinkling stars that light up near the cursor
     const star = smooth((S.P - .04)/.16), mx = (window as any).__mx ?? -999, my = (window as any).__my ?? -999;
@@ -114,12 +155,12 @@ const pages = [
       const a = lerp(1, Math.min(1, 0.012 + tw*0.8 + d.g*0.9), star);
       const r = lerp(d.r0, d.r1*(1 + d.g*0.9), eP)*c.z; if (sx<-r||sy<-r||sx>vw+r||sy>vh+r) continue;
       if (a < .015) continue;
-      ctx.globalAlpha = S.smallA*a*(1-0.7*S.F); ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(sx,sy,r,0,6.2832); ctx.fill();
+      print(d.c, sx, sy, r, S.smallA*a*d.a*(1-0.7*S.F), d.v);
     }
     // brief pop along the cursor path
     for (let k = trail.length-1; k >= 0; k--) {
       const q = trail[k], age = (t - q.t0)/380; if (age >= 1) { trail.splice(k,1); continue; }
-      const pop = age < .18 ? age/.18 : 1; ctx.globalAlpha = (1-age)*0.85*(1-0.7*S.F); ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r*(0.5 + 0.7*pop), 0, 6.2832); ctx.fill();
+      const pop = age < .18 ? age/.18 : 1; print(q.c, q.x, q.y, q.r*(0.5 + 0.7*pop), (1-age)*0.85*(1-0.7*S.F), q.v);
     }
     let h = -1; const mxy = (window as any).__m as [number,number]|undefined;
     for (let j = 0; j < bigs.length; j++) {
@@ -127,10 +168,10 @@ const pages = [
       const grow = (hover === j && S.F < .05) ? 1.1 : 1;
       const r = lerp(d.r0,d.r1,eP)*c.z*S.big[j]*grow;
       (d as any).sx = sx; (d as any).sy = sy; (d as any).sr = r;
-      const ba = (j === fi ? 1 : 1 - 0.85*S.F); ctx.globalAlpha = ba; ctx.fillStyle = (d as any).nc; ctx.beginPath(); ctx.arc(sx,sy,Math.max(0,r),0,6.2832); ctx.fill(); ctx.globalAlpha = ba*Math.min(1,eP*1.6); ctx.fillStyle = d.c; ctx.beginPath(); ctx.arc(sx,sy,Math.max(0,r),0,6.2832); ctx.fill();
-      if (eP > .85 && S.F < .3 && S.big[j] > .95) { ctx.globalAlpha = (eP-.85)/.15*(1-S.F/.3); ctx.fillStyle = '#2c2a26'; ctx.font = `600 ${Math.max(12,Math.min(16,vw/60))}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(pages[j].name, sx, sy + r + 22); }
+      const ba = (j === fi ? 1 : 1 - 0.85*S.F); const k = Math.min(1,eP*1.6); print((d as any).nc, sx, sy, Math.max(0,r), ba*(1-k)*d.a, d.v); print(d.c, sx, sy, Math.max(0,r), ba*k, d.v+1);
+      if (eP > .85 && S.F < .3 && S.big[j] > .95) { ctx.globalAlpha = (eP-.85)/.15*(1-S.F/.3); ctx.fillStyle = '#23232e'; ctx.font = `600 ${Math.max(12,Math.min(16,vw/60))}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(pages[j].name, sx, sy + r + 22); }
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     // panel and page
     const pa = smooth((S.F-.75)/.25)*(1-smooth(S.E/.3));
     const panel = $('panel'); panel.style.opacity = String(pa); panel.style.pointerEvents = pa > .5 ? 'auto' : 'none'; panel.style.transform = `translate(${(1-pa)*30}px, ${panel.dataset.p ? '0' : '0'})`;
@@ -175,7 +216,7 @@ const pages = [
   addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); input(140); } else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); input(-140); } else if (e.key === 'Escape') back(); });
   addEventListener('pointermove', e => {
     (window as any).__mx = e.clientX; (window as any).__my = e.clientY;
-    if (S.P > .5 && S.F < .3 && Math.hypot(e.clientX-lastTrail[0], e.clientY-lastTrail[1]) > 16) { lastTrail = [e.clientX, e.clientY]; trail.push({ x:e.clientX + (Math.random()-.5)*10, y:e.clientY + (Math.random()-.5)*10, t0:performance.now(), c:palette[(Math.random()*palette.length)|0], r:2.5 + Math.random()*3 }); if (trail.length > 40) trail.shift(); }
+    if (S.P > .5 && S.F < .3 && Math.hypot(e.clientX-lastTrail[0], e.clientY-lastTrail[1]) > 16) { lastTrail = [e.clientX, e.clientY]; trail.push({ x:e.clientX + (Math.random()-.5)*10, y:e.clientY + (Math.random()-.5)*10, t0:performance.now(), c:palette[(Math.random()*palette.length)|0], r:2.5 + Math.random()*3, v:(Math.random()*4)|0 }); if (trail.length > 40) trail.shift(); }
     hover = hit(e.clientX, e.clientY); cv.style.cursor = hover >= 0 ? 'pointer' : 'default'; });
   cv.addEventListener('click', e => { const j = hit(e.clientX, e.clientY); if (j >= 0) focus(j); });
   $('pback').addEventListener('click', back); $('gback').addEventListener('click', () => { T.E = 0; });
@@ -200,17 +241,22 @@ const pages = [
 </style>
 <style>
   #cv { position:fixed; inset:0; display:block; }
+  /* paper + ink grain over everything: fine speckle that multiplies into the colours */
+  .grain { position:fixed; inset:0; z-index:40; pointer-events:none; mix-blend-mode:multiply; opacity:.28;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .3  0 0 0 1.4 -.55'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
   .hd { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 2rem; opacity:0; font-family:'Fredoka Variable',var(--font-logo); }
-  .logo { font-weight:700; font-size:1.6rem; color:#2c2a26; text-decoration:none; } .logo span { color:#c8372d; }
+  .logo { font-weight:700; font-size:1.6rem; color:#23232e; text-decoration:none; text-shadow:1.5px 1px 0 rgba(31,78,140,.5); } .logo span { color:#c8372d; }
   .hd nav { display:flex; gap:1.4rem; } .hd nav a { color:#2c2a26; text-decoration:none; font-weight:500; } .hd nav a:hover { color:#c8372d; }
   .hint { position:fixed; left:0; right:0; top:4.2rem; text-align:center; margin:0; color:#8a8579; font:500 1rem 'Fredoka Variable',sans-serif; opacity:0; transition:opacity .4s; pointer-events:none; animation:bob 1.8s ease-in-out infinite; } @keyframes bob { 50%{transform:translateY(6px)} }
   .panel { position:fixed; z-index:15; right:7vw; top:50%; width:min(26rem,38vw); margin-top:-9rem; opacity:0; pointer-events:none; font-family:'Fredoka Variable',sans-serif; color:#2c2a26; }
   .kicker { text-transform:uppercase; letter-spacing:.16em; font-weight:600; font-size:.8rem; margin:0 0 .4rem; }
-  .panel h2 { font-size:clamp(2rem,4.4vw,3.4rem); line-height:1.02; margin:0 0 1rem; font-family:inherit; }
+  .panel h2 { text-shadow:2px 1.5px 0 rgba(31,78,140,.35); font-size:clamp(2rem,4.4vw,3.4rem); line-height:1.02; margin:0 0 1rem; font-family:inherit; }
   .panel p#pb { font-size:1.1rem; line-height:1.5; margin:0 0 1.2rem; color:#4a463f; }
   .go { color:#8a8579; margin:0 0 .8rem; } .panel button { font:500 .95rem 'Fredoka Variable',sans-serif; background:none; border:0; color:#2c2a26; cursor:pointer; padding:0; text-decoration:underline; }
   .fill { position:fixed; inset:0; z-index:30; display:none; font-family:'Fredoka Variable',sans-serif; overflow:auto; }
-  .page { min-height:100%; display:grid; align-content:center; justify-items:start; padding:6rem max(7vw,1.5rem); max-width:62rem; margin:0 auto; }
+  .fill::before { content:''; position:fixed; inset:0; pointer-events:none; background-image:radial-gradient(circle, rgba(255,255,255,.22) 1.3px, transparent 1.8px); background-size:8px 8px; -webkit-mask-image:linear-gradient(135deg, transparent 30%, #000 100%); mask-image:linear-gradient(135deg, transparent 30%, #000 100%); }
+  .page h2 { text-shadow:3px 2px 0 rgba(0,0,0,.22); }
+  .page { position:relative; min-height:100%; display:grid; align-content:center; justify-items:start; padding:6rem max(7vw,1.5rem); max-width:62rem; margin:0 auto; }
   .page .kicker { opacity:.8; } .page h2 { font-size:clamp(2.6rem,8vw,6rem); line-height:1; margin:0 0 1.2rem; font-family:inherit; }
   .lead { font-size:clamp(1.1rem,2.4vw,1.5rem); line-height:1.45; max-width:34rem; margin:0 0 1.4rem; }
   .page ul { list-style:none; padding:0; margin:0 0 2rem; display:grid; gap:.5rem; font-size:1.15rem; } .page li::before { content:'● '; opacity:.6; font-size:.7em; }
