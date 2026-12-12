@@ -40,7 +40,7 @@ html[data-style=grain]{--wall:#efe7d5}
 #aj-dust i{position:absolute;display:block;border-radius:50%;background:rgba(30,20,10,.55);opacity:0;animation:dust 5s linear infinite}
 #aj-dust i.hair{border-radius:1px;background:rgba(30,20,10,.4)}
 @keyframes dust{0%,86%{opacity:0}88%{opacity:.9}91%{opacity:0}94%{opacity:.6}97%,100%{opacity:0}}
-#vig{background:radial-gradient(ellipse 80% 76% at 50% 46%,transparent 40%,rgba(60,35,20,.10) 74%,rgba(40,22,10,.30) 100%)!important}
+#vig{background:radial-gradient(ellipse 80% 76% at 50% 46%,transparent 40%,rgba(60,35,20,.04) 76%,rgba(40,22,10,.12) 100%)!important}
 .label{background-image:linear-gradient(rgba(255,255,255,.18),rgba(120,90,40,.06))}
 @media (prefers-reduced-motion:reduce){#aj-film,#aj-dust i{animation:none}#aj-dust{display:none}}
 
@@ -287,14 +287,9 @@ window.AJ = (function () {
 </defs></svg>`;
     document.body.prepend(defs);
     const mk = (id, par) => { const e = document.createElement('div'); e.id = id; (par || document.body).appendChild(e); return e; };
-    if (A.styleId === 'grain') {
-      const fc = document.createElement('canvas'); fc.width = fc.height = 256; const fx = fc.getContext('2d'), fi = fx.createImageData(256, 256);
-      for (let i = 0; i < fi.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() - 1) * 150; fi.data[i] = fi.data[i + 1] = fi.data[i + 2] = v; fi.data[i + 3] = 255; }
-      fx.putImageData(fi, 0, 0); mk('aj-film').style.backgroundImage = `url(${fc.toDataURL()})`;
-      mk('aj-grade'); mk('aj-fade');
-      const dust = mk('aj-dust'); for (let i = 0; i < 14; i++) { const e = document.createElement('i'), hair = i % 4 === 0, sz = hair ? 1 : 1.5 + Math.random() * 2.5;
-        e.className = hair ? 'hair' : ''; e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${hair ? 1 : sz}px;height:${hair ? 8 + Math.random() * 26 : sz}px;animation-delay:${(Math.random() * 5).toFixed(2)}s;animation-duration:${(3.5 + Math.random() * 5).toFixed(2)}s;transform:rotate(${(Math.random() * 40 - 20) | 0}deg)`; dust.appendChild(e); } }
-    const ov = document.createElement('div'); ov.id = 'aj-ov'; ov.style.backgroundImage = `url(${noiseURL()})`; document.body.appendChild(ov);
+    // grain style: no page-wide film grain, light leak or dust; the retro grain lives inside the paintings only
+    if (A.styleId !== 'grain') {
+      const ov = document.createElement('div'); ov.id = 'aj-ov'; ov.style.backgroundImage = `url(${noiseURL()})`; document.body.appendChild(ov); }
   }
   function chips() {
     const w = document.createElement('div'); w.id = 'aj-style'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Art style');
