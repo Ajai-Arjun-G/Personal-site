@@ -1,0 +1,15 @@
+---
+import { variants } from '../data/variants';
+const path = Astro.url.pathname.replace(/\/$/, '');
+---
+<div class="vs" role="navigation" aria-label="Design variants">
+  <span>Design</span>
+  {variants.map(v => <a href={`/v/${v.slug}`} title={v.note} aria-current={path === `/v/${v.slug}` ? 'page' : undefined}>{v.name}</a>)}
+</div>
+<style>
+  .vs { position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:100; display:flex; gap:.25rem; align-items:center; padding:.3rem .4rem .3rem .8rem; border-radius:99px; background:rgba(29,42,54,.9); color:#fff; font:600 .8rem var(--font-logo); box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  .vs span { opacity:.6; margin-right:.3rem; text-transform:uppercase; letter-spacing:.08em; font-size:.65rem; }
+  .vs a { color:#fff; text-decoration:none; padding:.3rem .8rem; border-radius:99px; }
+  .vs a:hover { background:rgba(255,255,255,.18); }
+  .vs a[aria-current] { background:#ffd646; color:#1d2a36; }
+</style>

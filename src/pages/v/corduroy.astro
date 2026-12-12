@@ -1,0 +1,153 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const nav = [['Me', '/me'], ['Blog', '/blog'], ['Other', '/other']];
+const notes = [
+  { t: 'Projects', href: '/projects', c: '#ffe66d', r: -3 },
+  { t: 'Blog', href: '/blog', c: '#ff9aa2', r: 2.5 },
+  { t: 'Me', href: '/me', c: '#a8d8ff', r: 3.5 },
+  { t: 'Other', href: '/other', c: '#9be3b4', r: -2 },
+];
+---
+<Layout title="Ajai · notebook" bare>
+  <div class="stage">
+    <header class="top"><a class="logo" href="/v/corduroy">ajai<span>.</span></a><nav>{nav.map(([n, h]) => <a href={h}>{n}</a>)}</nav></header>
+    <div class="hero"><h1>ajai<span>.</span></h1><p>designer of things, builder of stuff</p><small>scroll ↓</small></div>
+
+    <div class="book">
+      <!-- right page underneath, revealed when the leaf turns -->
+      <section class="pg r2">
+        <h3>Projects</h3>
+        <ul class="hand">
+          <li><a href="/wonderla">Wonderla →</a><em>a day at the park</em></li>
+          <li>Carbon footprint<em>coming soon</em></li>
+          <li>Cinema hall of fame<em>coming soon</em></li>
+          <li>Where the money went<em>coming soon</em></li>
+        </ul>
+        <a class="more hand" href="/projects">see all projects →</a>
+      </section>
+
+      <section class="pg l">
+        <div class="lines hand">
+          <h2><span>Hi, I'm Ajai.</span></h2>
+          <p><span>I design things and build things,</span></p>
+          <p><span>sometimes both at the same time.</span></p>
+          <p><span>Pens, paint, code, and a soft spot</span></p>
+          <p><span>for anything sweet.</span></p>
+        </div>
+        <figure class="polaroid" style="--r:-5deg;left:6%">
+          <svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#f3b27a"/><circle cx="82" cy="46" r="14" fill="#ffe27a"/><path d="M0 74q30-24 60-4t60-8v38H0z" fill="#4f6f6a"/><circle cx="36" cy="46" r="20" fill="none" stroke="#2a2440" stroke-width="2"/><path d="M36 46v36M16 46h40M22 32l28 28M50 32L22 60" stroke="#2a2440" stroke-width="1.4"/></svg>
+          <figcaption class="hand">wonderla, 2026</figcaption><i class="pc a"></i><i class="pc b"></i>
+        </figure>
+        <figure class="polaroid" style="--r:4deg;left:42%">
+          <svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" fill="#cfe0d0"/><circle cx="30" cy="28" r="10" fill="#fff6c4"/><path d="M0 70q35-30 70-6t50-10v46H0z" fill="#3f7d4e"/><rect x="44" y="60" width="40" height="16" rx="4" fill="#e9b949"/><circle cx="54" cy="78" r="4" fill="#222"/><circle cx="76" cy="78" r="4" fill="#222"/></svg>
+          <figcaption class="hand">a green bus ride</figcaption><i class="pc a"></i><i class="pc b"></i>
+        </figure>
+      </section>
+
+      <section class="leaf">
+        <div class="face front pg">
+          <h3 class="hand">pick a note</h3>
+          <div class="notes">{notes.map(n => <a class="postit" href={n.href} style={`--c:${n.c};--r:${n.r}deg`}><i class="hole"></i><span class="hand">{n.t}</span></a>)}</div>
+          <div class="fold" aria-hidden="true"></div>
+          <p class="hint hand">scroll to turn the page ↷</p>
+        </div>
+        <div class="face back pg">
+          <h3 class="hand">right now</h3>
+          <ul class="hand">
+            <li>finishing the wonderla page</li><li>a carbon footprint dashboard</li><li>learning how video compression works</li><li>choosing a font I'll keep</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="cover">
+        <div class="cface cfront"><div class="label hand">ajai's<br/>notebook</div><i class="band"></i></div>
+        <div class="cface cinside"></div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</Layout>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const q = (s: string) => document.querySelector(s)!;
+  const vh = innerHeight;
+  gsap.set('.book', { xPercent: -75, yPercent: -50, y: vh * 1.1, scale: 1.6 });
+  gsap.set('.top', { opacity: 0, y: -40 });
+  gsap.set('.pg.l', { opacity: 0, zIndex: 1 });
+  gsap.set('.lines span', { clipPath: 'inset(0 100% 0 0)' });
+  gsap.set('.polaroid', { opacity: 0, y: 20 });
+  gsap.set('.cover', { zIndex: 10 });
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.stage', start: 'top top', end: '+=480%', pin: true, scrub: 0.7 } });
+  tl.to('.book', { y: 0, duration: 2 }, 0)
+    .to('.hero', { scale: 1.08, opacity: 0.5, duration: 2 }, 0)
+    .to('.top', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 1)
+    .to('.book', { scale: 1, duration: 1.5 }, 2.2)
+    .to('.hero', { opacity: 0, duration: 1 }, 2.4)
+    .to('.cover', { rotateY: -180, duration: 2 }, 3.8)
+    .to('.book', { xPercent: -50, duration: 2 }, 3.8)
+    .set('.cover', { zIndex: 0 }, 4.8)
+    .to('.pg.l', { opacity: 1, duration: 0.01 }, 4.8)
+    .to('.lines span', { clipPath: 'inset(0 0% 0 0)', stagger: 0.35, duration: 0.6, ease: 'none' }, 5.8)
+    .to('.polaroid', { opacity: 1, y: 0, stagger: 0.4, duration: 0.6 }, 6.6)
+    .to('.hint', { opacity: 0, duration: 0.5 }, 8)
+    .to('.leaf', { rotateY: -180, duration: 2.2 }, 8)
+    .to({}, { duration: 0.8 });
+</script>
+<style is:global>
+  body { background:#faf8f2; overflow-x:hidden; }
+</style>
+<style>
+  .stage { position:relative; height:100vh; overflow:hidden; perspective:2200px; background:radial-gradient(ellipse at 50% 40%,#fffdf8,#f3eee2); }
+  .spacer { height:0; }
+  .top { position:absolute; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 2rem; font-family:var(--font-logo); }
+  .logo { font-weight:700; font-size:1.5rem; color:var(--ink); text-decoration:none; } .logo span { color:var(--accent); }
+  .top nav { display:flex; gap:1.4rem; } .top nav a { color:var(--ink); text-decoration:none; font-weight:600; } .top nav a:hover { color:var(--accent); }
+  .hero { position:absolute; inset:0; display:grid; place-content:center; text-align:center; font-family:var(--font-logo); }
+  .hero h1 { font-size:clamp(5rem,18vw,13rem); line-height:1; letter-spacing:-.04em; margin:0; } .hero h1 span { color:var(--accent); }
+  .hero p { margin:.4rem 0 0; font-size:1.2rem; color:#5b6a78; } .hero small { margin-top:2rem; color:#8a97a3; animation:nudge 1.8s ease-in-out infinite; } @keyframes nudge { 50%{transform:translateY(6px)} }
+
+  .book { position:absolute; left:50%; top:50%; width:min(94vw,1100px,calc(86vh * 1.5)); aspect-ratio:3/2; container-type:inline-size; transform-style:flat; }
+  .book::before { content:''; position:absolute; inset:-1.2cqw -1.2cqw -1.6cqw; border-radius:1.2cqw; background:#26427a; box-shadow:0 3cqw 5cqw rgba(30,20,10,.35); z-index:-1; opacity:0; }
+  .pg { position:absolute; top:0; height:100%; width:50%; background:#fbf8ef; padding:5cqw 4cqw 4cqw 6cqw;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 3.2cqw,#cfe0f0 3.2cqw calc(3.2cqw + 1px)); background-position:0 4cqw; }
+  .pg::after { content:''; position:absolute; top:0; bottom:0; left:4.2cqw; width:1px; background:#e8a0a0; opacity:.7; }
+  .pg.l { left:0; box-shadow:inset -3cqw 0 4cqw -2cqw rgba(0,0,0,.18); border-radius:.6cqw 0 0 .6cqw; }
+  .pg.r2 { right:0; box-shadow:inset 3cqw 0 4cqw -2cqw rgba(0,0,0,.18); border-radius:0 .6cqw .6cqw 0; z-index:0; }
+  .hand { font-family:var(--font-hand); font-weight:600; color:#2c3a6b; }
+  h2.hand, h3.hand, .pg h3 { margin:0 0 1cqw; font-size:3.4cqw; line-height:3.2cqw; font-family:var(--font-hand); color:#2c3a6b; }
+  .lines h2 { font-size:4.6cqw; line-height:6.4cqw; margin:0; }
+  .lines p { margin:0; font-size:2.7cqw; line-height:3.2cqw; } .lines span { display:inline-block; }
+  .lines h2 span { padding-top:.4cqw; }
+  .pg ul { list-style:none; padding:0; margin:1cqw 0 0; font-size:2.6cqw; line-height:3.2cqw; } .pg li { margin:0; } .pg li em { display:block; font-size:2cqw; color:#6a7aa8; font-style:normal; line-height:3.2cqw; margin-bottom:0; }
+  .pg ul a { color:#c0392b; } .more { display:inline-block; margin-top:2cqw; font-size:2.6cqw; color:#c0392b; }
+  .polaroid { position:absolute; bottom:5cqw; width:15cqw; margin:0; padding:1cqw 1cqw 0; background:#fff; transform:rotate(var(--r)); box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.3); }
+  .polaroid svg { display:block; width:100%; filter:sepia(.35) saturate(.9); } .polaroid figcaption { font-size:1.9cqw; text-align:center; line-height:3.6cqw; }
+  .pc { position:absolute; width:1.4cqw; height:1.4cqw; background:#1d1d1d; } .pc.a { left:.9cqw; top:.9cqw; clip-path:polygon(0 0,100% 0,0 100%); } .pc.b { right:.9cqw; top:.9cqw; clip-path:polygon(0 0,100% 0,100% 100%); }
+  .leaf { position:absolute; top:0; right:0; width:50%; height:100%; transform-origin:left center; transform-style:preserve-3d; z-index:2; }
+  .leaf .face { position:absolute; inset:0; width:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .leaf .front { border-radius:0 .6cqw .6cqw 0; box-shadow:inset 3cqw 0 4cqw -2cqw rgba(0,0,0,.18); clip-path:polygon(0 0,100% 0,100% calc(100% - 7cqw),calc(100% - 7cqw) 100%,0 100%); }
+  .leaf .back { transform:rotateY(180deg); border-radius:.6cqw 0 0 .6cqw; box-shadow:inset -3cqw 0 4cqw -2cqw rgba(0,0,0,.18); }
+  .leaf .back::after { left:auto; right:auto; }
+  .notes { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:2cqw 3cqw; margin-top:2cqw; padding-right:1cqw; }
+  /* post-its are stuck straight on the page: punch hole, uneven curled bottom edge */
+  .postit { position:relative; display:grid; place-items:center; aspect-ratio:1; background:var(--c); transform:rotate(var(--r)); text-decoration:none; color:#2c3a6b; font-size:3.4cqw;
+    clip-path:polygon(0 0,100% 0,99% 62%,100% 88%,86% 100%,55% 97%,28% 100%,2% 98%,0 72%); box-shadow:0 .3cqw .6cqw rgba(0,0,0,.2);
+    background-image:linear-gradient(172deg,rgba(255,255,255,.25),rgba(0,0,0,.05) 70%),linear-gradient(to top,rgba(0,0,0,.14),transparent 22%); transition:transform .2s; }
+  .postit:hover { transform:rotate(0) scale(1.04); }
+  .postit::after { content:''; position:absolute; right:0; bottom:0; width:22%; height:22%; background:linear-gradient(135deg,rgba(0,0,0,.18),rgba(255,255,255,.35) 60%); clip-path:polygon(100% 0,100% 100%,0 100%); opacity:.7; }
+  .hole { position:absolute; top:5%; left:50%; width:3.6%; aspect-ratio:1; transform:translateX(-50%); border-radius:50%; background:#fbf8ef; box-shadow:inset 0 .15cqw .3cqw rgba(0,0,0,.45); }
+  .fold { position:absolute; right:0; bottom:0; width:7cqw; height:7cqw; background:linear-gradient(to top left,transparent 50%,#d6ccb0 50%,#f6f1e2 100%); filter:drop-shadow(-.2cqw -.2cqw .4cqw rgba(0,0,0,.3)); }
+  .hint { position:absolute; right:7.6cqw; bottom:1.3cqw; margin:0; font-size:2.2cqw; color:#c0392b; animation:wig 1.8s ease-in-out infinite; } @keyframes wig { 50%{transform:translateX(-.8cqw)} }
+  .cover { position:absolute; left:50%; top:-1cqw; width:50%; height:calc(100% + 2cqw); transform-origin:left center; transform-style:preserve-3d; }
+  .cface { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:0 1.4cqw 1.4cqw 0; }
+  .cfront { background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.09) 0 .35cqw,rgba(0,0,0,.16) .35cqw .7cqw),
+      linear-gradient(120deg,#35569a,#233f78); box-shadow:inset 1.6cqw 0 2cqw -1cqw rgba(0,0,0,.5), 0 2cqw 4cqw rgba(30,20,10,.4); }
+  .cfront::before { content:''; position:absolute; inset:1.2cqw 1.2cqw 1.2cqw 2.2cqw; border:.25cqw dashed rgba(255,255,255,.35); border-radius:.8cqw; }
+  .band { position:absolute; right:5cqw; top:0; bottom:0; width:2cqw; background:#16244a; box-shadow:0 0 .6cqw rgba(0,0,0,.5); }
+  .label { position:absolute; left:9cqw; top:13cqw; padding:1.4cqw 2.4cqw; background:#f6efd9; border-radius:.4cqw; color:#2c3a6b; font-size:4.4cqw; line-height:4.6cqw; transform:rotate(-2deg); box-shadow:0 .3cqw .8cqw rgba(0,0,0,.35); }
+  .cinside { transform:rotateY(180deg); border-radius:1.4cqw 0 0 1.4cqw; background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 .35cqw,rgba(0,0,0,.12) .35cqw .7cqw),#2a4a88; box-shadow:inset -2cqw 0 3cqw -1cqw rgba(0,0,0,.4); }
+  @media (max-width:640px){ .top{padding:.8rem 1rem} .top nav{gap:.8rem} }
+</style>

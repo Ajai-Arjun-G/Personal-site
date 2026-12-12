@@ -1,0 +1,159 @@
+---
+import '@fontsource-variable/fredoka';
+import Layout from '../../layouts/Layout.astro';
+const nav = [['Me', '/me'], ['Blog', '/blog'], ['Other', '/other']];
+const work = [['Wonderla', '/wonderla'], ['Carbon footprint', null], ['Cinema hall of fame', null], ['Where the money went', null]];
+// top view: 8 wedges, coral / cream
+const wedges = Array.from({ length: 8 }, (_, i) => {
+  const a0 = (i * Math.PI) / 4 - Math.PI / 8, a1 = a0 + Math.PI / 4, R = 100;
+  return { d: `M0 0 L${(R * Math.cos(a0)).toFixed(2)} ${(R * Math.sin(a0)).toFixed(2)} A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(2)} ${(R * Math.sin(a1)).toFixed(2)}Z`, c: i % 2 ? '#fff1d6' : '#ff6b5b' };
+});
+// side view: 6 panels under a dome with a scalloped hem
+const xs = [60, 173.3, 286.7, 400, 513.3, 626.7, 740];
+const panels = xs.slice(0, 6).map((x0, i) => {
+  const x1 = xs[i + 1], c0 = 400 + (x0 - 400) * 0.3, c1 = 400 + (x1 - 400) * 0.3;
+  return { d: `M400 44 C${c0} 70 ${x0} 190 ${x0} 330 Q${(x0 + x1) / 2} 392 ${x1} 330 C${x1} 190 ${c1} 70 400 44Z`, c: i % 2 ? '#fff1d6' : '#ff6b5b' };
+});
+---
+<Layout title="Ajai · rain" bare>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="wob" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+    <filter id="stk" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="g"/>
+      <feMorphology in="g" operator="dilate" radius="9" result="d"/><feFlood flood-color="#fff" result="w"/><feComposite in="w" in2="d" operator="in" result="border"/>
+      <feGaussianBlur in="d" stdDeviation="5" result="sh"/><feOffset in="sh" dx="5" dy="9" result="sh2"/><feFlood flood-color="#1d3557" flood-opacity=".28" result="sc"/><feComposite in="sc" in2="sh2" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="border"/><feMergeNode in="g"/></feMerge></filter>
+  </defs></svg>
+
+  <header class="hd"><a class="logo" href="/v/rain">ajai<span>.</span></a><nav>{nav.map(([n, h]) => <a href={h}>{n}</a>)}</nav></header>
+  <div class="stage" id="stage">
+    <div class="strip" id="strip">
+      <section class="topp" id="topp">
+        <div class="disc" id="disc"><svg viewBox="-100 -100 200 200" aria-hidden="true"><g filter="url(#wob)">
+          {wedges.map(w => <path d={w.d} fill={w.c} stroke="#1d3557" stroke-width="1.1" stroke-linejoin="round" />)}
+          <g stroke="#1d3557" stroke-width=".5" opacity=".35" stroke-linecap="round">{Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return Array.from({ length: 5 }, (_, k) => { const r = 30 + k * 12, b = a + Math.PI / 8 - 0.09; return <line x1={(r * Math.cos(b)).toFixed(1)} y1={(r * Math.sin(b)).toFixed(1)} x2={((r + 6) * Math.cos(b + .04)).toFixed(1)} y2={((r + 6) * Math.sin(b + .04)).toFixed(1)} />; }); })}</g>
+          <circle r="5" fill="#1d3557" /><circle r="2.2" fill="#fff1d6" /></g></svg></div>
+        <canvas id="rip"></canvas>
+        <div class="name" id="name"><h1>Ajai Arjun</h1><p>designer &amp; builder of things</p></div>
+        <p class="hint" id="hint">scroll ↓</p>
+      </section>
+      <section class="sidep" id="sidep">
+        <canvas id="rain"></canvas>
+        <svg class="umb" id="umb" viewBox="0 0 800 700" aria-hidden="true"><g filter="url(#stk)">
+          <path class="shaft" d="M400 330 V560" stroke="#1d3557" stroke-width="16" stroke-linecap="round" fill="none"/><path d="M400 330 V560" stroke="#f1d9a0" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M400 560 V610 a34 34 0 0 1 -68 0 v-10" stroke="#1d3557" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M400 560 V610 a34 34 0 0 1 -68 0 v-10" stroke="#e4572e" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <rect x="394" y="14" width="12" height="34" rx="5" fill="#ffd166" stroke="#1d3557" stroke-width="5"/>
+          {panels.map(p => <path d={p.d} fill={p.c} stroke="#1d3557" stroke-width="6" stroke-linejoin="round" />)}
+          <path d="M150 250 C170 150 260 90 340 70" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".55"/>
+          <g fill="#1d3557" opacity=".25"><circle cx="330" cy="352" r="7"/><circle cx="460" cy="352" r="7"/><circle cx="214" cy="346" r="6"/><circle cx="574" cy="346" r="6"/></g></g></svg>
+        <div class="card" id="card"><p class="eyebrow">Hello, I'm</p><h2>Ajai Arjun</h2><p class="role">Designer and developer</p><p class="lead">I design and build things for the web, from small interactive experiments to tools people use at work.</p><div class="links"><a class="btn" href="/projects">Projects</a><a href="/blog">Blog</a><a href="/me">About me</a></div></div>
+        <div class="after" id="after"><span class="sun" aria-hidden="true"></span><h3>Selected work</h3><ul>{work.map(([t, h]) => <li>{h ? <a href={h}>{t}</a> : <span>{t} <em>soon</em></span>}</li>)}</ul></div>
+      </section>
+    </div>
+  </div>
+</Layout>
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const smooth = (t: number) => { t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); };
+  const lerp = (a: number, b: number, t: number) => a + (b - a)*t;
+  let vw = innerWidth, vh = innerHeight, prog = 0;
+  const rip = $('#rip') as unknown as HTMLCanvasElement, rain = $('#rain') as unknown as HTMLCanvasElement;
+  const rc = rip.getContext('2d')!, nc = rain.getContext('2d')!;
+  function size() { vw = innerWidth; vh = innerHeight; const d = Math.min(devicePixelRatio || 1, 2); for (const [c, x] of [[rip, rc], [rain, nc]] as const) { c.width = vw*d; c.height = vh*d; c.style.width = vw+'px'; c.style.height = vh+'px'; x.setTransform(d,0,0,d,0,0); } const dd = Math.max(vw, vh)*1.7; $('#disc').style.width = $('#disc').style.height = dd+'px'; }
+  size();
+  gsap.set('#umb', { rotation: 0, transformOrigin: '50% 0%' }); gsap.set('#card', { opacity: 0, y: 40 }); gsap.set('#after', { opacity: 0, y: 30 }); gsap.set('.hd', { color: '#1d3557' });
+  const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '#stage', start: 'top top', end: '+=600%', pin: true, scrub: 0.6, onUpdate: s => { prog = s.progress; } } });
+  tl.to('#name', { opacity: 0, filter: 'blur(8px)', scale: 1.05, duration: 2.4 }, 0.3)
+    .to('#hint', { opacity: 0, duration: 0.5 }, 0.1)
+    // the camera pans from the top view down to the side view
+    .to('#strip', { y: () => -innerHeight, duration: 3, ease: 'power2.inOut' }, 3)
+    .to('#topp', { rotateX: 48, opacity: 0.2, transformOrigin: '50% 100%', transformPerspective: 1100, duration: 3 }, 3)
+    .fromTo('#umb', { rotation: 0, y: 60 }, { rotation: 8, y: 0, duration: 2.6 }, 3.6)
+    .to('#card', { opacity: 1, y: 0, duration: 1.2 }, 5.6)
+    .to({}, { duration: 1 })
+    // the content shrinks away and the umbrella peels off as a sticker and flies away
+    .to('#card', { scale: 0.5, opacity: 0, y: 30, duration: 1.3 }, 8)
+    .to('#umb', { rotation: -22, duration: 0.8 }, 8.2)
+    .to('#umb', { x: () => innerWidth*0.9, y: () => -innerHeight*1.1, rotation: 24, scale: 0.55, duration: 1.8, ease: 'power3.in' }, 9)
+    .to('#after', { opacity: 1, y: 0, duration: 1.2 }, 10.2)
+    .to({}, { duration: 1 });
+
+  // sticker-style ripples on the top view: few rings, small, spread apart, fairly frequent
+  type R = { x: number; y: number; t0: number; max: number; j: number[] };
+  const rips: R[] = []; const t00 = performance.now(); let nextAt = 0, fixed = 0;
+  const initial = [[.22,.3],[.78,.62],[.46,.84]];
+  const mk = (x: number, y: number, now: number, max: number): R => ({ x, y, t0: now, max, j: Array.from({ length: 28 }, () => 0.94 + Math.random()*0.12) });
+  function spawn(now: number) {
+    const nm = $('#name').getBoundingClientRect(); const hit = smooth((prog - .02)/.06)*(1 - smooth((prog - .3)/.08));
+    let x = 0, y = 0, ok = false;
+    for (let k = 0; k < 30 && !ok; k++) {
+      if (Math.random() < hit) { x = nm.left + Math.random()*nm.width; y = nm.top + Math.random()*nm.height; } else { x = 50 + Math.random()*(vw-100); y = 70 + Math.random()*(vh-120); }
+      ok = rips.every(r => Math.hypot(r.x-x, r.y-y) > 230);
+      if (hit < .05 && ok && x > nm.left - 30 && x < nm.right + 30 && y > nm.top - 30 && y < nm.bottom + 30) ok = false;
+    }
+    if (ok) rips.push(mk(x, y, now, 46 + Math.random()*26));
+  }
+  function ring(c: CanvasRenderingContext2D, r: R, rad: number, a: number, w: number) {
+    c.beginPath(); for (let i = 0; i <= 28; i++) { const t = (i % 28)/28*6.2832, k = rad*r.j[i % 28]; c[i ? 'lineTo' : 'moveTo'](r.x + Math.cos(t)*k, r.y + Math.sin(t)*k); } c.closePath();
+    c.lineJoin = 'round'; c.strokeStyle = `rgba(29,53,87,${a})`; c.lineWidth = w + 5; c.stroke(); c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = w; c.stroke();
+  }
+  const drops = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), s: 0.55 + Math.random()*0.7, z: 0.7 + Math.random()*0.6 }));
+  function frame(now: number) {
+    rc.clearRect(0, 0, vw, vh); nc.clearRect(0, 0, vw, vh);
+    const amb = 1 - smooth((prog - .3)/.12), hit = smooth((prog - .02)/.06)*(1 - smooth((prog - .3)/.08));
+    if (fixed < 3 && now - t00 > 350 + fixed*550) { const p = initial[fixed]; rips.push(mk(p[0]*vw, p[1]*vh, now, 58)); fixed++; nextAt = now + 900; }
+    else if (fixed >= 3 && amb > .05 && now > nextAt && rips.length < 9 + hit*8) { spawn(now); nextAt = now + lerp(520, 110, hit); }
+    for (let i = rips.length-1; i >= 0; i--) {
+      const r = rips[i], a = (now - r.t0)/2200; if (a > 1.3) { rips.splice(i,1); continue; }
+      for (let k = 0; k < 3; k++) { const ak = a - k*0.14; if (ak <= 0 || ak > 1) continue; const e = 1 - Math.pow(1 - ak, 2); ring(rc, r, e*r.max*(1 - k*0.18) + 3, (1 - ak)*0.95, 3 - k*0.5); }
+    }
+    // sticker teardrops fall on the side view, never under the umbrella's shelter
+    const rainA = smooth((prog - .45)/.12)*(1 - smooth((prog - .78)/.1));
+    if (rainA > .02) {
+      const u = $('#umb').getBoundingClientRect(), y0 = $('#sidep').getBoundingClientRect().top;
+      const sl = u.left + u.width*0.06, sr = u.right - u.width*0.06;
+      for (const d of drops) {
+        d.y += 0.0042*d.s*d.z; if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+        const x = d.x*vw, y = d.y*vh + y0; if (x > sl && x < sr) continue;
+        const sc = 9*d.z; nc.save(); nc.translate(x, d.y*vh); nc.globalAlpha = rainA; nc.rotate(0.12);
+        nc.beginPath(); nc.moveTo(0, -sc*1.5); nc.bezierCurveTo(sc, -sc*0.2, sc, sc, 0, sc); nc.bezierCurveTo(-sc, sc, -sc, -sc*0.2, 0, -sc*1.5); nc.closePath();
+        nc.lineJoin = 'round'; nc.strokeStyle = '#fff'; nc.lineWidth = 6; nc.stroke(); nc.fillStyle = '#7ec8f5'; nc.fill(); nc.strokeStyle = '#1d3557'; nc.lineWidth = 2; nc.stroke(); nc.restore();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  addEventListener('resize', size);
+</script>
+<style is:global>
+  body { background:#fff4e0; }
+</style>
+<style>
+  .stage { position:relative; height:100vh; overflow:hidden; background-color:#fff4e0; background-image:radial-gradient(circle,rgba(29,53,87,.12) 1.2px,transparent 1.6px); background-size:26px 26px; font-family:'Fredoka Variable',var(--font-logo); color:#1d3557; }
+  .strip { position:absolute; left:0; top:0; width:100%; height:200vh; will-change:transform; }
+  .topp, .sidep { position:relative; height:100vh; overflow:hidden; }
+  .topp { background:#fff1d6; }
+  .disc { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); } .disc svg { width:100%; height:100%; display:block; }
+  #rip, #rain { position:absolute; inset:0; pointer-events:none; }
+  .hd { position:fixed; inset:0 0 auto 0; z-index:20; display:flex; justify-content:space-between; align-items:center; padding:1rem 2rem; font-family:'Fredoka Variable',var(--font-logo); }
+  .logo { color:#1d3557; font-weight:700; font-size:1.6rem; text-decoration:none; text-shadow:0 0 0 #fff,2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff; } .logo span { color:#ff6b5b; }
+  .hd nav { display:flex; gap:1rem; } .hd nav a { color:#1d3557; text-decoration:none; font-weight:600; background:#fff; border:2px solid #1d3557; border-radius:99px; padding:.15rem .9rem; box-shadow:2px 3px 0 rgba(29,53,87,.35); } .hd nav a:hover { background:#ffd166; }
+  .name { position:absolute; inset:0; display:grid; place-content:center; text-align:center; pointer-events:none; }
+  .name h1 { margin:0; font-size:clamp(3rem,10vw,8.4rem); line-height:1; font-weight:700; color:#1d3557; -webkit-text-stroke:.14em #fff; paint-order:stroke fill; text-shadow:.04em .06em 0 rgba(29,53,87,.35); transform:rotate(-2deg); }
+  .name p { margin:.8rem auto 0; background:#fff; border:3px solid #1d3557; border-radius:99px; padding:.15rem 1.1rem; font-weight:600; font-size:clamp(.8rem,1.5vw,1.1rem); transform:rotate(1.5deg); box-shadow:3px 4px 0 rgba(29,53,87,.35); }
+  .hint { position:absolute; left:0; right:0; bottom:1.6rem; text-align:center; margin:0; font-weight:600; color:#1d3557; animation:bob 1.8s ease-in-out infinite; } @keyframes bob { 50%{transform:translateY(6px)} }
+  .umb { position:absolute; left:50%; top:-12vh; width:min(1000px,100vw); margin-left:calc(min(1000px,100vw) / -2 + 3vw); height:auto; overflow:visible; }
+  .card { position:absolute; left:50%; top:52vh; transform:translateX(-50%); width:min(34rem,90vw); background:#fffaf0; border:3px solid #1d3557; border-radius:22px; padding:1.1rem 1.5rem 1.3rem; text-align:center; box-shadow:0 0 0 6px #fff, 6px 10px 0 6px rgba(29,53,87,.3); }
+  .card > * { margin:0; } .eyebrow { text-transform:uppercase; letter-spacing:.16em; font-size:.75rem; color:#e4572e; font-weight:600; }
+  .card h2 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.05; margin:.1rem 0 .1rem; } .role { font-weight:500; color:#4b6a8f; margin-bottom:.5rem !important; }
+  .lead { font:1rem/1.45 var(--font-body); margin-bottom:.9rem !important; color:#2a3c52; }
+  .links { display:flex; gap:1rem; justify-content:center; align-items:center; } .links a { color:#1d3557; font-weight:600; } .btn { background:#ffd166; border:2px solid #1d3557; border-radius:99px; padding:.35rem 1.1rem; text-decoration:none; box-shadow:2px 3px 0 #1d3557; }
+  .after { position:absolute; left:0; right:0; top:36vh; text-align:center; } .after h3 { font-size:2rem; margin:0 0 1rem; -webkit-text-stroke:.12em #fff; paint-order:stroke fill; }
+  .after ul { list-style:none; padding:0; margin:0 auto; max-width:44rem; display:flex; flex-wrap:wrap; gap:.8rem; justify-content:center; }
+  .after li a, .after li span { display:block; background:#fff; border:3px solid #1d3557; border-radius:16px; padding:.7rem 1.2rem; font-weight:600; text-decoration:none; color:#1d3557; box-shadow:4px 5px 0 rgba(29,53,87,.35); transform:rotate(-1.5deg); } .after li:nth-child(even) a, .after li:nth-child(even) span { transform:rotate(2deg); background:#ffe9a8; } .after li a:hover { background:#ff6b5b; color:#fff; }
+  .after em { font-style:normal; font-weight:400; opacity:.6; font-size:.85em; }
+  .sun { display:block; width:5.5rem; height:5.5rem; margin:0 auto 1rem; border-radius:50%; background:#ffd166; border:3px solid #1d3557; box-shadow:0 0 0 6px #fff, 5px 8px 0 6px rgba(29,53,87,.3); }
+  @media (max-width:700px){ .hd nav a { padding:.1rem .6rem; font-size:.9rem } .umb { top:-4vh } .card { top:46vh } }
+</style>
