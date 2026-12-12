@@ -404,13 +404,13 @@ window.AJ = (function () {
     const lit = '<feGaussianBlur in="d" stdDeviation="3" result="bl"/><feDiffuseLighting in="bl" surfaceScale="5" diffuseConstant="1.12" lighting-color="#ffffff" result="df"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting><feSpecularLighting in="bl" surfaceScale="5" specularConstant=".8" specularExponent="60" lighting-color="#fffaf0" result="sp"><feDistantLight azimuth="235" elevation="58"/></feSpecularLighting><feComposite in="d" in2="df" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/><feComposite in="sp" in2="d" operator="in" result="spi"/><feComposite in="lit" in2="spi" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="o"/><feComposite in="o" in2="d" operator="in"/>';
     defs.innerHTML = `<svg width="0" height="0"><defs>
 <filter id="clay-obj" x="-8%" y="-8%" width="116%" height="120%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>${lit}</filter>
-<filter id="boil" x="-4%" y="-4%" width="108%" height="112%" color-interpolation-filters="sRGB"><feTurbulence id="boilN" type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>${lit}</filter>
+<filter id="boil" x="-4%" y="-4%" width="108%" height="112%" color-interpolation-filters="sRGB"><feTurbulence id="boilN" type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/>${lit}</filter>
 </defs></svg>`;
     document.body.prepend(defs);
     const ov = document.createElement('div'); ov.id = 'aj-ov'; ov.style.backgroundImage = `url(${clayTile()})`; document.body.appendChild(ov);
     // stop-motion boil: the wobble on edges changes on twos, like hand-moved clay
     const bn = document.getElementById('boilN'); let k = 0;
-    if (!A.reduced()) setInterval(() => { if (!document.hidden) bn.setAttribute('seed', String(1 + (k++ % 6) * 3)); }, 140);
+    if (!A.reduced()) setInterval(() => { if (!document.hidden) bn.setAttribute('seed', String(1 + (k++ % 4) * 3)); }, 140);
   }
   A.init = function () { mount(); };
   A.init();
