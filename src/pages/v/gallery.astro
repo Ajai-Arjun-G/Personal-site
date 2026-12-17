@@ -29,7 +29,7 @@ import VariantSwitcher from '../../components/VariantSwitcher.astro';
 
 /* ---- retro film look: moving grain, warm fade, light leak, dust, vignette ---- */
 html[data-style=grain]{--wall:#efe7d5}
-#aj-film{position:fixed;inset:-128px;z-index:9991;pointer-events:none;mix-blend-mode:overlay;opacity:.5;background-size:256px 256px;animation:filmshift .7s steps(1) infinite}
+#aj-film{position:fixed;inset:-128px;z-index:9991;pointer-events:none;mix-blend-mode:overlay;opacity:.16;background-size:256px 256px;animation:filmshift 3.2s steps(1) infinite}
 @keyframes filmshift{0%{transform:translate(0,0)}12%{transform:translate(-37px,21px)}25%{transform:translate(52px,-44px)}37%{transform:translate(-18px,-71px)}50%{transform:translate(77px,33px)}62%{transform:translate(-64px,58px)}75%{transform:translate(29px,-12px)}87%{transform:translate(-80px,-30px)}}
 #aj-grade{position:fixed;inset:0;z-index:9989;pointer-events:none;background:
   radial-gradient(ellipse 70% 60% at 100% 0%,rgba(255,140,60,.20),transparent 62%),
@@ -39,7 +39,7 @@ html[data-style=grain]{--wall:#efe7d5}
 #aj-dust{position:fixed;inset:0;z-index:9992;pointer-events:none;overflow:hidden}
 #aj-dust i{position:absolute;display:block;border-radius:50%;background:rgba(30,20,10,.55);opacity:0;animation:dust 5s linear infinite}
 #aj-dust i.hair{border-radius:1px;background:rgba(30,20,10,.4)}
-@keyframes dust{0%,86%{opacity:0}88%{opacity:.9}91%{opacity:0}94%{opacity:.6}97%,100%{opacity:0}}
+@keyframes dust{0%,90%{opacity:0}93%{opacity:.35}97%,100%{opacity:0}}
 #vig{background:radial-gradient(ellipse 80% 76% at 50% 46%,transparent 40%,rgba(60,35,20,.10) 74%,rgba(40,22,10,.30) 100%)!important}
 .label{background-image:linear-gradient(rgba(255,255,255,.18),rgba(120,90,40,.06))}
 @media (prefers-reduced-motion:reduce){#aj-film,#aj-dust i{animation:none}#aj-dust{display:none}}
@@ -292,8 +292,8 @@ window.AJ = (function () {
       for (let i = 0; i < fi.data.length; i += 4) { const v = 128 + (Math.random() + Math.random() - 1) * 150; fi.data[i] = fi.data[i + 1] = fi.data[i + 2] = v; fi.data[i + 3] = 255; }
       fx.putImageData(fi, 0, 0); mk('aj-film').style.backgroundImage = `url(${fc.toDataURL()})`;
       mk('aj-grade'); mk('aj-fade');
-      const dust = mk('aj-dust'); for (let i = 0; i < 14; i++) { const e = document.createElement('i'), hair = i % 4 === 0, sz = hair ? 1 : 1.5 + Math.random() * 2.5;
-        e.className = hair ? 'hair' : ''; e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${hair ? 1 : sz}px;height:${hair ? 8 + Math.random() * 26 : sz}px;animation-delay:${(Math.random() * 5).toFixed(2)}s;animation-duration:${(3.5 + Math.random() * 5).toFixed(2)}s;transform:rotate(${(Math.random() * 40 - 20) | 0}deg)`; dust.appendChild(e); } }
+      const dust = mk('aj-dust'); for (let i = 0; i < 4; i++) { const e = document.createElement('i'), hair = i % 4 === 0, sz = hair ? 1 : 1.5 + Math.random() * 2.5;
+        e.className = hair ? 'hair' : ''; e.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${hair ? 1 : sz}px;height:${hair ? 8 + Math.random() * 26 : sz}px;animation-delay:${(Math.random() * 5).toFixed(2)}s;animation-duration:${(9 + Math.random() * 8).toFixed(2)}s;transform:rotate(${(Math.random() * 40 - 20) | 0}deg)`; dust.appendChild(e); } }
     const ov = document.createElement('div'); ov.id = 'aj-ov'; ov.style.backgroundImage = `url(${noiseURL()})`; document.body.appendChild(ov);
   }
   function chips() {

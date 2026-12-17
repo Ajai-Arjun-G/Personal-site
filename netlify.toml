@@ -14,3 +14,19 @@
   from = "/about/"
   to = "/me"
   status = 301
+
+# Retired home designs: send old links to the dots home
+[[redirects]]
+  from = "/v/notebook*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/v/corduroy*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/v/dots*"
+  to = "/"
+  status = 301
