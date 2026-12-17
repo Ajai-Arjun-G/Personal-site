@@ -2,6 +2,7 @@
 // Home page: Ajai's own dots mockup (uploads/v3/dots.html), ported as-is.
 // Changes from the mockup: no variant switcher or style picker (?style=clay|grain|riso still works),
 // fonts served from /fonts instead of inlined, and Open/nav links go to the real pages.
+import VariantSwitcher from '../components/VariantSwitcher.astro';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -59,6 +60,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 body.filled #hd a{color:var(--fg)}body.filled #hd .logo span{color:var(--fg)}
 #hint{position:fixed;top:4.3rem;left:0;right:0;text-align:center;color:var(--ink);font:500 1rem var(--f);opacity:0;pointer-events:none;transition:opacity .5s;animation:bob 1.8s ease-in-out infinite;z-index:19}
 #hint.on{opacity:.65}
+#hint .mouse{display:inline-block;width:24px;height:38px;border:2.5px solid currentColor;border-radius:13px;position:relative}
+#hint .mouse i{position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:currentColor;animation:wheel 1.6s ease-in-out infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}
+#hint.txt .mouse,#hint:not(.txt) .txt{display:none}
 @keyframes bob{50%{transform:translateY(6px)}}
 /* big dots as real buttons, laid over the canvas */
 #dots{position:fixed;inset:0;z-index:12;pointer-events:none}
@@ -97,7 +102,7 @@ body.filled #hd a{color:var(--fg)}body.filled #hd .logo span{color:var(--fg)}
 <canvas id="cv" aria-hidden="true"></canvas>
 <header id="hd"><a class="logo" href="/" id="logo" aria-label="ajai, back to the dots">ajai<span>.</span></a>
   <nav aria-label="Main"><a href="/me" data-go="me">Me</a><a href="/blog" data-go="blog">Blog</a><a href="/other">Other</a></nav></header>
-<p id="hint">scroll ↓</p>
+<p id="hint" aria-label="Scroll down"><span class="mouse" aria-hidden="true"><i></i></span><span class="txt"></span></p>
 <div id="dots"></div>
 <div id="tip" role="presentation"></div>
 <aside class="panel" id="panel" aria-live="polite"><p class="kicker" id="pk"></p><h2 id="pt"></h2><p class="b" id="pb"></p><p class="go">scroll to go in ↓</p><button type="button" id="pback">← all the dots</button></aside>
@@ -369,7 +374,7 @@ function buildParticles(){
   pr_=new Float32Array(P);prs=new Float32Array(P);pc=new Array(P);pd=new Float32Array(P);pj=new Float32Array(P);pdl=new Float32Array(P);pst=new Float32Array(P);pph=new Float32Array(P);pk=new Uint8Array(P);
   const R=rng(7);
   for(let i=0;i<P;i++){
-    nx[i]=NAMEPTS[i].x; ny[i]=NAMEPTS[i].y; pc[i]=gradCol(NAMEPTS[i].u); pr_[i]=Math.max(1.8,nameInfo.step*.4)*(.88+R()*.24);
+    nx[i]=NAMEPTS[i].x; ny[i]=NAMEPTS[i].y; pc[i]=gradCol(NAMEPTS[i].u); pr_[i]=Math.max(1.6,nameInfo.step*.34)*(.9+R()*.2);
     prs[i]=1.1+Math.pow(R(),2.3)*(mobile?4:5.2);                // star sizes vary a lot
     px[i]=R()*vw; py[i]=R()*vh;
     pd[i]=R(); pj[i]=R()*2-1; pst[i]=.6+R()*2.2; pph[i]=R()*6.283;
@@ -384,10 +389,12 @@ function layoutBigs(first){
   const res=[]; const top=Math.max(92,R*1.2+60), bottom=vh-120;
   DATA.forEach((d,k)=>{
     const r=R*sz[k]; let best=null;
-    for(let t=0;t<900;t++){
-      const m=r+18, x=m+rr()*(vw-2*m), y=top+r+rr()*Math.max(10,bottom-top-2*r);
-      if(res.some(q=>Math.hypot(q.x-x,q.y-y)<(q.r+r)*1.18+14)) continue;
-      best={x,y}; break; }
+    // best of many random spots: the one furthest from the dots already placed, so they spread out
+    const m=Math.max(r+18,d.name.length*4.2+12); let bestGap=-1e9;
+    for(let t=0;t<120;t++){
+      const x=m+rr()*Math.max(1,vw-2*m), y=top+r+rr()*Math.max(10,bottom-top-2*r);
+      const gap=res.length?Math.min(...res.map(q=>Math.hypot(q.x-x,q.y-y)-(q.r+r))):1e6;
+      if(gap>bestGap){ bestGap=gap; best={x,y}; } }
     if(!best){ const g=[[.15,.3],[.85,.32],[.2,.74],[.82,.72],[.5,.2],[.5,.8]][k]; best={x:vw*g[0],y:vh*g[1]}; }
     res.push({d,k,x:best.x,y:best.y,fx:best.x/vw,fy:best.y/vh,r,col:d.col,pop:0});
   });
@@ -471,7 +478,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowUp'||e.key==='PageUp'){ e.preventDefault(); scrollBy(e.key==='ArrowUp'?-220:-520); }
 });
 addEventListener('pointermove',e=>{ mouse.x=e.clientX; mouse.y=e.clientY; mouse.in=true;
-  if(ready&&brk<.3&&!focused&&Math.hypot(e.clientX-lastPop.x,e.clientY-lastPop.y)>16){ lastPop={x:e.clientX,y:e.clientY}; const R=rng((performance.now()|0)); const c=DATA[(R()*DATA.length)|0].col; if(pops.length<140) pops.push({x:e.clientX+(R()-.5)*10,y:e.clientY+(R()-.5)*10,vx:(R()-.5)*30,vy:(R()-.5)*30-6,life:0,max:.55+R()*.5,c,r:2.5+R()*4}); }
+  if(ready&&brk<.3&&!focused&&Math.hypot(e.clientX-lastPop.x,e.clientY-lastPop.y)>70){ lastPop={x:e.clientX,y:e.clientY}; const R=rng((performance.now()|0)); const c=DATA[(R()*DATA.length)|0].col; if(pops.length<8) pops.push({x:e.clientX+(R()-.5)*10,y:e.clientY+(R()-.5)*10,vx:(R()-.5)*30,vy:(R()-.5)*30-6,life:0,max:.45+R()*.3,c,r:2+R()*2.5}); }
 });
 addEventListener('pointerleave',()=>{ mouse.in=false; mouse.x=mouse.y=-999; });
 
@@ -512,15 +519,14 @@ function frame(now){
     const starx=px[i]+Math.sin(t*.3*pst[i]+pph[i])*6, stary=py[i]+Math.cos(t*.27*pst[i]+pph[i])*6;
     { const arc2=Math.sin(bi*3.1416)*pj[i]*90; x=lerp(x,starx,bi)+arc2; y=lerp(y,stary,bi)-arc2*.6; }
     // page formation when a dot is filled
-    if(formK&&F>.001){ const fi=smooth(range(F,.2+pd[i]*.35,.7+pd[i]*.3)); if(fi>0){ const q=formK(i,P,t,fo.x,fo.y,fo.r); x=lerp(x,q[0],fi); y=lerp(y,q[1],fi); } }
+    let fi=0; if(formK&&F>.001){ fi=smooth(range(F,.2+pd[i]*.35,.7+pd[i]*.3)); if(fi>0){ const q=formK(i,P,t,fo.x,fo.y,fo.r); x=lerp(x,q[0],fi); y=lerp(y,q[1],fi); } }
     // cursor push (the name ripples away from the pointer)
     let dx=x-mxm, dy=y-mym, d2=dx*dx+dy*dy, tgx=0,tgy=0; if(d2<9000&&!focused){ const d=Math.sqrt(d2)||1, f=(1-d/95); tgx=dx/d*f*f*46; tgy=dy/d*f*f*46; }
     ox[i]+=(tgx-ox[i])*.18; oy[i]+=(tgy-oy[i])*.18; x+=ox[i]; y+=oy[i];
     // alpha and size
     const tw=.5+.5*Math.sin(t*pst[i]*1.6+pph[i]);
-    let aa=lerp(a, a*(.3+.7*tw*tw), bi);
+    let aa=a*Math.max(1-smooth(range(bi,.15,.85)),fi);
     let r=lerp(pr_[i],prs[i],bi)*(1+.5*zoom*pd[i]);
-    if(brk>.3&&d2<14000) aa=Math.min(1,aa+.5*(1-d2/14000));
     let c=pc[i];
     if(fb&&F>0){ const wm=smooth(range(F,.15,.55)); c=mix(c,fgc,wm); aa*=lerp(1,.92,wm); }
     if(focused&&F<.2) aa*=lerp(1,.45,fe);
@@ -559,7 +565,7 @@ function frame(now){
   const pn=$('#panel'); pn.style.opacity=pe.toFixed(3); pn.style.transform=mobile?`translateY(${(1-pe)*20}px)`:`translateY(calc(-58% + ${(1-pe)*24}px))`;
   const fl=$('#fill'); const fe2=focused?smooth(range(F,.55,.95)):0; fl.style.opacity=fe2.toFixed(3); fl.classList.toggle('on',fe2>.5);
   const hint=$('#hint'); hint.classList.toggle('on',ready&&!focused);
-  hint.textContent=brk<.25?'scroll ↓':'click a dot, or scroll back up ↑';
+  const asTxt=brk>=.25; if(hint.classList.contains('txt')!==asTxt){ hint.classList.toggle('txt',asTxt); hint.querySelector('.txt').textContent=asTxt?'click a dot, or scroll back up ↑':''; hint.setAttribute('aria-label',asTxt?'Click a dot, or scroll back up':'Scroll down'); }
   requestAnimationFrame(frame);
 }
 function start(){
@@ -572,5 +578,6 @@ window.__d={st:()=>({brk,brkT,foc,fill,ready,introT,focused:focused&&focused.d.i
 (document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 100px Fredoka'),document.fonts.load('500 16px Fredoka')]).catch(()=>{}):Promise.resolve()).then(start);
 })();
 </script>
+<VariantSwitcher />
 </body>
 </html>
