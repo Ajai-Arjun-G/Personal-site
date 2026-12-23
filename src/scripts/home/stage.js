@@ -1,6 +1,6 @@
 // The home page: one set of dots that spells the name, breaks into the project dots,
-// and then becomes a picture of each project as the page scrolls.
-// The page itself is ordinary HTML that scrolls natively; this only draws behind it.
+// and then becomes a picture of each project. One click or tap moves one whole stop; nothing depends on scrolling.
+// The words are ordinary HTML; this draws behind them and decides which stop is showing.
 import { TAU, clamp, lerp, range, smooth, easeInOut, easeOutBack, rgb, css, mix, rng } from './util.js';
 import { WORLDS } from './worlds.js';
 
@@ -18,10 +18,11 @@ export function startHome() {
   const stops = sections.map((s, i) => i < 2 ? { id: s.id, bg: PAPER, fg: INK } : { id: s.id, bg: rgb(s.dataset.color), fg: s.dataset.fg, name: s.dataset.name, kind: s.dataset.kind, world: s.id });
   const last = stops.length - 1;
 
-  let vw = 0, vh = 0, dpr = 1, mobile = false, N = 0, cx = 0, cy = 0, R = 0, tops = [];
+  let vw = 0, vh = 0, dpr = 1, mobile = false, N = 0, cx = 0, cy = 0, R = 0;
   let nameX, nameY, nameC, nameS = 3, delay, bend, scatterX, scatterY, pushX, pushY, startX, startY, bufs = [], order;
-  let bigs = [], pos = 0, target = 0, jump = null, time = 0, intro = 0, rush = 1, ready = false, settled = false;
+  let bigs = [], pos = 0, jump = null, waiting = null, time = 0, intro = 0, rush = 1, ready = false;
   let mouse = { x: -999, y: -999, gx: 0, gy: 0, sx: 0, sy: 0 }, hover = null, drag = null, sparks = [], shapes = {};
+  let spots = []; // where each stop's picture sits, and how big it is
   const turn = stops.map(() => ({ yaw: 0, v: 0 }));
 
   /* ---------- sizes, and where everything goes ---------- */
@@ -29,7 +30,7 @@ export function startHome() {
     const c = document.createElement('canvas'), o = c.getContext('2d', { willReadFrequently: true });
     const font = (px) => `600 ${px}px "Fredoka Variable", sans-serif`, text = 'ajai.';
     o.font = font(200);
-    const fs = 200 * Math.min(vw * (mobile ? 0.78 : 0.72), 1120) / o.measureText(text).width, W = Math.ceil(vw), H = Math.ceil(fs * 1.5);
+    const fs = Math.min(200 * Math.min(vw * (mobile ? 0.78 : 0.72), 1120) / o.measureText(text).width, vh - 210), W = Math.ceil(vw), H = Math.ceil(fs * 1.5);
     c.width = W; c.height = H; o.font = font(fs); o.textAlign = 'center'; o.fillText(text, W / 2 - (mobile ? 12 : 0), H * 0.72);
     const img = o.getImageData(0, 0, W, H).data;
     let step = Math.max(4, fs / 60), pts;
@@ -39,7 +40,7 @@ export function startHome() {
       if (pts.length <= N) break;
       step *= 1.02;
     }
-    const xs = pts.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), top = vh * (mobile ? 0.44 : 0.5) - H * 0.72 + fs * 0.27, Rn = rng(4);
+    const xs = pts.map((p) => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), top = (vh < 560 ? vh / 2 - 38 : vh * (mobile ? 0.44 : 0.5)) - H * 0.72 + fs * 0.27, Rn = rng(4);
     nameS = step * 0.43;
     for (let i = 0; i < N; i++) {
       const p = pts[i % pts.length], u = (p[0] - x0) / (x1 - x0) * 3, k = Math.min(2, Math.floor(u)), f = smooth((u - k - (k === 2 ? 0.62 : 0.25)) / (k === 2 ? 0.06 : 0.5));
@@ -48,20 +49,21 @@ export function startHome() {
     nameX.count = pts.length;
   }
   function layoutDots() {
-    // Six sizes in random places, as far apart as they will go; then read in order, so the trail never tangles.
-    const base = clamp(Math.min(vw, vh) * (mobile ? 0.075 : 0.062), 24, 58), rand = Math.random, sizes = SIZES.slice().sort(() => rand() - 0.5), spots = [];
+    // Six sizes in random places, as far apart as they will go.
+    const base = clamp(Math.min(vw, vh) * (mobile ? 0.075 : 0.062), 24, 58), rand = Math.random, sizes = SIZES.slice().sort(() => rand() - 0.5), places = [];
     const worlds = stops.slice(2), left = mobile ? 14 : 40, right = mobile ? 44 : 110, top = mobile ? 120 : 130, bottom = vh - (mobile ? 130 : 110);
     worlds.forEach((_, k) => {
       const r = base * sizes[k], pad = Math.max(r, 74); let best = null, gap = -1e9;
+      const wide = vw - left - right - 2 * pad, column = vh < 560 ? (k + 0.5) / worlds.length : 0; // on a low screen, one per column
       for (let t = 0; t < 160; t++) {
-        const x = left + pad + rand() * (vw - left - right - 2 * pad), y = top + r + rand() * (bottom - top - 2 * r);
-        const g = Math.min(...spots.map((q) => Math.hypot(q.x - x, (q.y - y) * (mobile ? 1.2 : 1)) - q.r - r), 1e6);
+        const x = left + pad + (column || rand()) * wide, y = top + r + rand() * (bottom - top - 2 * r);
+        const g = Math.min(...places.map((q) => Math.hypot(q.x - x, (q.y - y) * 0.78) - q.r - r), 1e6);
         if (g > gap) { gap = g; best = { x, y, r }; }
       }
-      spots.push(best);
+      places.push(best);
     });
-    spots.sort((a, b) => mobile ? a.y - b.y : a.x - b.x);
-    bigs.forEach((b, k) => Object.assign(b, spots[k]));
+    const slot = places.map((_, k) => k).sort(() => rand() - 0.5);
+    bigs.forEach((b, k) => Object.assign(b, places[slot[k]]));
     const Rn = rng(12);
     for (let i = 0; i < N; i++) { const b = bigs[i % bigs.length], a = Rn() * TAU, d = Math.sqrt(Rn()) * b.r * 0.85; startX[i] = b.x + Math.cos(a) * d; startY[i] = b.y + Math.sin(a) * d; }
   }
@@ -79,23 +81,25 @@ export function startHome() {
       order = Array.from({ length: N }, (_, i) => i); shapes = {};
     }
     cx = mobile ? vw * 0.48 : vw * 0.675; cy = mobile ? vh * 0.35 : vh * 0.5; R = mobile ? Math.min(vw * 0.31, vh * 0.215) : Math.min(vw * 0.205, vh * 0.36);
-    tops = sections.map((s) => s.offsetTop);
+    // On a phone the picture takes whatever room the words leave above them.
+    spots = copies.map((el, i) => {
+      if (!mobile || i < 2) return { cx, cy, R };
+      const room = el.firstElementChild.offsetTop - 64;
+      return { cx, cy: 64 + room / 2, R: Math.min(vw * 0.31, room / 2.25) };
+    });
     sampleName(); layoutDots();
   }
   const shape = (id) => shapes[id] || (shapes[id] = WORLDS[id](N));
 
-  /* ---------- where the scroll is, as a number of stops ---------- */
-  function readScroll() {
-    const y = scrollY; let i = 0;
-    while (i < last && y >= tops[i + 1] - 1) i++;
-    target = i >= last ? last : i + clamp((y - tops[i]) / (tops[i + 1] - tops[i]));
-  }
-  // Jumping (a dot, the timeline, the menu) floods straight to that stop instead of scrolling through the others.
-  function go(i, from) {
-    if (jump || (Math.abs(pos - i) < 0.02)) return;
-    if (!ready) { intro = INTRO_END; }
-    jump = { a: Math.round(pos), b: i, t: 0, from };
-    if (calm) jump.t = 1;
+  /* ---------- moving between stops ---------- */
+  // Every move is one whole stop: its colour floods out from whatever was clicked.
+  function go(i, from, remember = true) {
+    if (i < 0 || i > last) return;
+    if (remember) { const url = i ? '#' + stops[i].id : location.pathname + location.search; if (i !== (waiting || jump || { b: pos }).b) history.pushState(null, '', url); }
+    if (jump) { waiting = i === jump.b ? null : { b: i, from }; return; } // clicked again before it landed: go there next
+    if (i === pos) return;
+    if (!ready) { intro = INTRO_END; ready = true; document.body.classList.add('ready'); }
+    jump = { a: pos, b: i, t: calm ? 1 : 0, from };
   }
 
   /* ---------- the four kinds of picture ---------- */
@@ -120,7 +124,7 @@ export function startHome() {
       }
       return;
     }
-    const w = shape(st.world), T = turn[k], sway = w.sway ?? 0.5;
+    const { cx, cy, R } = buf.spot = spots[k], w = shape(st.world), T = turn[k], sway = w.sway ?? 0.5;
     const yaw = w.yaw + T.yaw + (w.spin || 0) * time + mouse.sx * sway, pitch = w.pitch + mouse.sy * sway * 0.6 + (w.wobble || 0) * Math.sin(time * 0.7);
     const ca = Math.cos(yaw), sa = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), R1 = R * (w.zoom || 1), X = buf.x, Y = buf.y, Z = buf.z, S = buf.s;
     buf.sorted = !!w.sorted;
@@ -163,19 +167,7 @@ export function startHome() {
     ctx.restore();
   }
   function drawBigs(m, fadeFor, keep) {
-    // m: 0 at the name, 1 at the dots. The trail draws itself through them in order.
-    if (ready && m > 0.4) {
-      const k = smooth(range(m, 0.5, 1)) * (1 - fadeFor), pts = bigs.map((b) => [b.x, b.y]);
-      ctx.strokeStyle = 'rgba(24,26,34,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([0.1, 11]); ctx.globalAlpha = 1 - fadeFor;
-      const upto = k * (pts.length - 1);
-      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 0; i < pts.length - 1 && i < upto; i++) {
-        const [ax, ay] = pts[i], [bx, by] = pts[i + 1], f = clamp(upto - i), mx = (ax + bx) / 2, my = (ay + by) / 2;
-        const qx = mx + (by - ay) * 0.14 * (i % 2 ? 1 : -1), qy = my - (bx - ax) * 0.14 * (i % 2 ? 1 : -1);
-        for (let s = 0.05; s <= f + 0.001; s += 0.05) { const v = 1 - s; ctx.lineTo(v * v * ax + 2 * v * s * qx + s * s * bx, v * v * ay + 2 * v * s * qy + s * s * by); }
-      }
-      ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-    }
+    // m: 0 at the name, 1 at the dots.
     bigs.forEach((b, k) => {
       const st = stops[k + 2], tp = 0.15 + k * 0.26, tm = 2.1 + k * 0.13;
       const inIntro = easeOutBack(range(intro, tp, tp + 0.55), 1.9) * (1 - smooth(range(intro, tm, tm + 0.75)));
@@ -221,6 +213,7 @@ export function startHome() {
     }
   }
   function flourish(buf, k) {
+    const { cx, cy, R } = buf.spot;
     if (buf.over) buf.over(ctx, (i) => [buf.x[i], buf.y[i]], k, time, R);
     if (buf.labels && k > 0.3) { ctx.globalAlpha = smooth(range(k, 0.3, 1)); ctx.fillStyle = '#1d2a36'; ctx.textAlign = 'center'; ctx.font = `600 ${mobile ? 13 : 17}px "Fredoka Variable", sans-serif`; buf.labels.forEach(([s, x, y]) => ctx.fillText(s, cx + x * R, cy - y * R)); ctx.globalAlpha = 1; }
   }
@@ -243,18 +236,17 @@ export function startHome() {
 
     let a, b, t, origin = null;
     if (jump) {
-      jump.t = Math.min(1, jump.t + dt / 1.25); ({ a, b } = jump); t = jump.t; origin = jump.from;
-      if (jump.t >= 1) { scrollTo({ top: tops[b], behavior: 'instant' }); pos = target = b; a = b; t = 0; b = null; jump = null; }
-    } else {
-      if (settled) readScroll();
-      pos += (target - pos) * (calm ? 1 : 1 - Math.pow(0.0009, dt)); if (Math.abs(target - pos) < 0.0008) pos = target;
-      a = Math.min(last, Math.floor(pos)); t = range(pos - a, 0.1, 0.95); b = a < last && t > 0 ? a + 1 : null;
-      if (t >= 1) { a = b; b = null; t = 0; }
-    }
+      jump.t = Math.min(1, jump.t + dt / (waiting ? 0.45 : 1.15)); ({ a, b } = jump); t = jump.t; origin = jump.from;
+      if (jump.t >= 1) {
+        pos = a = b; t = 0; b = null; origin = null; jump = null;
+        if (waiting) { const w = waiting; waiting = null; go(w.b, w.from, false); }
+      }
+    } else { a = pos; t = 0; b = null; }
     const near = b !== null && t > 0.36 ? b : a;
     if (near !== shown) {
       shown = near; const st = stops[near];
       document.documentElement.style.setProperty('--fg', st.fg); document.body.dataset.at = st.id;
+      updateBar(near);
       railButtons.forEach((el, i) => i === near ? el.setAttribute('aria-current', 'step') : el.removeAttribute('aria-current'));
     }
     const along = b === null ? a : lerp(a, b, easeInOut(t));
@@ -262,15 +254,20 @@ export function startHome() {
 
     const A = bufs[0], B = bufs[1];
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    fill(A, a, b, origin); if (b !== null) fill(B, b, a, origin);
-    paintGround(a);
+    fill(A, a, b, origin); if (b !== null) fill(B, b, a, b === 1 ? null : origin);
+    // Going back to the dots, a project shrinks into its own dot again.
+    const closing = a > 1 && b === 1;
+    paintGround(closing ? 1 : a);
     const isWorld = (k) => k !== null && k > 1, flood = calm ? (t < 0.5 ? 0 : 1) : easeInOut(range(t, 0, 0.62));
     // Dots layer (the name and the map), under any flood.
     const mapA = a < 2, mapM = a === 0 ? (b === 1 ? t : 0) : a === 1 ? (b === 0 ? 1 - t : 1) : 0;
     const chosen = isWorld(b) ? b - 2 : null;
     if (mapA) drawBigs(mapM, chosen !== null ? smooth(range(t, 0, 0.3)) : 0, a === 1 ? chosen : null);
-    // The next stop floods in from its own dot.
-    if (b !== null && (isWorld(a) || isWorld(b))) {
+    if (closing) {
+      const d = bigs[a - 2], full = Math.hypot(Math.max(d.x, vw - d.x), Math.max(d.y, vh - d.y)) * 1.04, r = lerp(full, d.r, flood);
+      drawBigs(1, 0, null);
+      if (flood < 0.98) { ctx.save(); ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, TAU); ctx.clip(); paintGround(a); ctx.restore(); }
+    } else if (b !== null && (isWorld(a) || isWorld(b))) {
       let o = origin || (a === 1 && isWorld(b) ? { x: bigs[b - 2].x, y: bigs[b - 2].y, r: bigs[b - 2].r } : { x: cx, y: vh + 40, r: 40 });
       const full = Math.hypot(Math.max(o.x, vw - o.x), Math.max(o.y, vh - o.y)) * 1.04, r = lerp(a === 1 ? o.r : 0, full, flood);
       if (!isWorld(a) && isWorld(b) && a === 1 && flood < 0.2) bigDot(o.x, o.y, r, stops[b], (b - 2) * 5 + 3);
@@ -288,7 +285,7 @@ export function startHome() {
     copies.forEach((el, i) => {
       let o = 0; if (i === a) o = b === null ? 1 : 1 - smooth(range(t, 0.02, 0.24)); else if (i === b) o = smooth(range(t, 0.68, 0.96));
       if (i < 2 && !ready) o = 0;
-      if (el.dataset.o !== o.toFixed(2)) { el.dataset.o = o.toFixed(2); el.style.opacity = o; el.classList.toggle('live', o > 0.5); }
+      if (el.dataset.o !== o.toFixed(2)) { el.dataset.o = o.toFixed(2); el.style.opacity = o; el.classList.toggle('live', o > 0.5); el.inert = o <= 0.5; }
     });
     bigs.forEach((d, k) => {
       const on = ready && !jump && near === 1 && t < 0.15 && d.at[2] > 6;
@@ -315,7 +312,7 @@ export function startHome() {
     $('#dots').append(el); return b;
   });
   document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', (e) => {
-    const i = stops.findIndex((s) => s.id === el.dataset.go); if (i < 0 || e.metaKey || e.ctrlKey) return;
+    const i = stops.findIndex((s) => s.id === el.dataset.go); if (i < 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); const q = el.getBoundingClientRect(); go(i, { x: q.x + q.width / 2, y: q.y + q.height / 2, r: 6 });
   }));
 
@@ -325,8 +322,9 @@ export function startHome() {
     if (drag) { const dx = e.clientX - drag.x; drag.x = e.clientX; drag.far += Math.abs(dx) + Math.abs(e.clientY - drag.y); drag.y = e.clientY; const T = turn[drag.k]; T.yaw += dx * 0.008; T.v = clamp(lerp(T.v, dx * 0.5, 0.5), -7, 7); }
   });
   document.documentElement.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; mouse.gx = mouse.gy = 0; });
+  let hurried = false; // a tap during the intro only speeds it up
   addEventListener('pointerdown', (e) => {
-    if (!ready) { rush = 5; return; }
+    hurried = !ready; if (!ready) { rush = 5; return; }
     if (e.button || e.target.closest('a,button') || shown < 2 || jump) return;
     // Words can still be selected; only the picture's side of the page can be turned.
     if (e.target.closest('.words')) return;
@@ -334,28 +332,39 @@ export function startHome() {
   });
   const drop = (e) => { if (!drag) return; if (e.type === 'pointerup' && drag.far < 6) burst(e.clientX, e.clientY, drag.k); drag = null; document.body.classList.remove('dragging'); };
   addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-  addEventListener('wheel', () => { if (!ready) rush = 5; }, { passive: true });
-  addEventListener('keydown', (e) => { if (!ready) rush = 5; if (e.key === 'Escape' && pos > 1.5 && !jump) go(1, { x: cx, y: cy, r: 8 }); });
-  // Resting halfway between two stops would leave half a picture and no words, so it carries on the way you were going.
-  let rest, wasY = scrollY, down = false, touching = false;
-  const settle = () => {
-    if (jump || touching || !ready) return;
-    const i = Math.floor(target), f = target - i; if (f < 0.3 || f > 0.985) return;
-    scrollTo({ top: tops[down ? i + 1 : i], behavior: calm ? 'instant' : 'smooth' });
-  };
-  addEventListener('scroll', () => {
-    if (!ready && scrollY > 4) rush = 5;
-    if (Math.abs(scrollY - wasY) > 1) down = scrollY > wasY; wasY = scrollY;
-    clearTimeout(rest); rest = setTimeout(settle, 260);
-  }, { passive: true });
-  addEventListener('touchstart', () => { touching = true; }, { passive: true });
-  ['touchend', 'touchcancel'].forEach((e) => addEventListener(e, () => { touching = false; clearTimeout(rest); rest = setTimeout(settle, 260); }));
-  let later; addEventListener('resize', () => {
-    // A phone's address bar sliding away changes only the height a little; that must not reshuffle the dots.
-    clearTimeout(later); later = setTimeout(() => { if (document.documentElement.clientWidth === vw && Math.abs(innerHeight - vh) < 120 && coarse) { tops = sections.map((s) => s.offsetTop); return; }
-    const at = Math.round(pos); measure(); scrollTo({ top: tops[at], behavior: 'instant' }); // stay at the same stop
-  }, 120);
+  // On the name, anywhere will do.
+  sections[0].addEventListener('click', (e) => { if (ready && !hurried && !e.target.closest('a,button')) go(1, { x: e.clientX, y: e.clientY, r: 8 }); });
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!ready) rush = 5;
+    const at = (waiting || jump || { b: pos }).b;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(at + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(at - 1); }
+    if (e.key === 'Escape' && at > 1) go(1);
   });
+  // Someone who scrolls out of habit gets a nudge towards the button.
+  let nudged = 0; addEventListener('wheel', () => {
+    if (!ready) { rush = 5; return; }
+    if (calm || Date.now() - nudged < 1200) return; nudged = Date.now();
+    document.querySelectorAll('.begin,#next').forEach((el) => el.animate([{ transform: 'none' }, { transform: 'translateY(-7px)' }, { transform: 'none' }, { transform: 'translateY(-3px)' }, { transform: 'none' }], { duration: 550, easing: 'ease-out' }));
+  }, { passive: true });
+  const fromAddress = () => Math.max(0, stops.findIndex((s) => '#' + s.id === location.hash));
+  addEventListener('popstate', () => go(fromAddress(), null, false));
+
+  /* ---------- previous, all the dots, next ---------- */
+  const bar = $('#bar'), next = $('#next'), prevButton = $('#prev'), middle = (el) => { const q = el.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2, r: 10 }; };
+  const step = (by) => (waiting || jump || { b: pos }).b + by;
+  function updateBar(i) {
+    bar.classList.toggle('on', i > 1); bar.inert = i < 2; if (i < 2) return;
+    const to = i < last ? sections[i + 1] : sections[0];
+    next.querySelector('span').textContent = i < last ? to.dataset.name : 'Start again';
+    next.style.setProperty('--nc', to.dataset.color || '#a9bbd3'); next.style.setProperty('--nt', to.dataset.fg || INK);
+  }
+  next.addEventListener('click', () => { const i = step(1); go(i > last ? 0 : i, middle(next)); });
+  prevButton.addEventListener('click', () => go(step(-1), middle(prevButton)));
+
+  // A phone's address bar sliding away changes only the height a little; that must not reshuffle the dots.
+  let later; addEventListener('resize', () => { clearTimeout(later); later = setTimeout(() => { if (!coarse || document.documentElement.clientWidth !== vw || Math.abs(innerHeight - vh) > 120) measure(); }, 120); });
 
   /* ---------- go ---------- */
   let running = true;
@@ -363,8 +372,8 @@ export function startHome() {
   measure();
   let seen = 0; try { seen = +localStorage.getItem('aj-seen') || 0; localStorage.setItem('aj-seen', Date.now()); } catch { /* private mode */ }
   if (Date.now() - seen < 6 * 36e5) rush = 1.9;        // you have seen this recently, so it goes quicker
-  readScroll(); if (target > 0.2) { intro = INTRO_END; pos = target; }
-  settled = true;
+  pos = fromAddress(); if (pos) intro = INTRO_END; // a link straight to a stop skips the intro
+  scrollTo(0, 0);
   requestAnimationFrame((n) => { prev = n; frame(n); });
   document.documentElement.classList.add('drawn');
 }

@@ -1,6 +1,6 @@
 ---
 // Home: Ajai's dots. They spell the name, break into the project dots, and then become a picture
-// of each project as you scroll. The words are ordinary HTML; src/scripts/home draws behind them.
+// of each project, one click at a time. The words are ordinary HTML; src/scripts/home draws behind them.
 import '@fontsource-variable/fredoka';
 import { getCollection } from 'astro:content';
 import VariantSwitcher from '../components/VariantSwitcher.astro';
@@ -28,14 +28,14 @@ const description = 'Ajai’s corner of the web: a park, a town, a sky, and a lo
 <canvas id="cv" aria-hidden="true"></canvas>
 <header id="hd">
   <a class="logo" href="#top" data-go="top" aria-label="ajai, back to the name">ajai<span>.</span></a>
-  <nav aria-label="Main"><a href="/me" data-go="me">Me</a><a href="/blog" data-go="blog">Blog</a><a href="/projects">Projects</a><a href="/other">Other</a></nav>
+  <nav aria-label="Main"><a href="/me" data-go="me">Me</a><a href="/blog" data-go="blog">Blog</a><a href="/projects">Projects</a><a href="/other">Other</a><a href="/v/gallery">Gallery</a></nav>
 </header>
 <main>
   <section class="stop" id="top" data-name="The name">
-    <div class="copy"><h1 class="sr">Ajai</h1><p class="hint"><span class="mouse" aria-hidden="true"><i></i></span><span class="sr">Scroll down</span></p></div>
+    <div class="copy"><h1 class="sr">Ajai</h1><p class="hint"><button type="button" class="begin" data-go="dots-map">Tap anywhere to begin</button></p></div>
   </section>
   <section class="stop" id="dots-map" data-name="All the dots">
-    <div class="copy"><p class="maphint">Pick a dot, or keep scrolling</p></div>
+    <div class="copy"><p class="maphint">Pick a dot</p></div>
   </section>
   {projects.map((p) => (
     <section class="stop" id={p.id} data-name={p.name} data-kind="project" data-color={p.color} data-fg={p.fg} style={`--c:${p.color};--t:${p.fg}`}>
@@ -71,6 +71,10 @@ const description = 'Ajai’s corner of the web: a park, a town, a sky, and a lo
   </section>
 </main>
 <div id="dots"></div>
+<div id="bar">
+  <button type="button" id="all" data-go="dots-map"><svg viewBox="0 0 22 22" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="6" r="4"/><circle cx="16" cy="4" r="2.6"/><circle cx="16.500" cy="14.500" r="5"/><circle cx="5.500" cy="17" r="2.6"/></svg>All dots</button>
+  <div><button type="button" id="prev" aria-label="Previous"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><button type="button" id="next"><b class="sr">Next: </b><span></span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button></div>
+</div>
 <nav id="rail" aria-label="Stops on this page"></nav>
 <div class="grain" aria-hidden="true"></div>
 <div class="switch"><VariantSwitcher /></div>
@@ -96,14 +100,19 @@ body{margin:0;font-family:var(--f);color:var(--fg);-webkit-tap-highlight-color:t
 #hd nav a{padding:.5rem 0;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) 0 100%/8px 5px repeat-x;background-size:8px 5px;background-repeat:repeat-x;background-position:0 calc(100% + 6px);transition:background-position .2s,color .4s}
 #hd nav a:hover,#hd nav a:focus-visible{background-position:0 100%}
 .js body:not(.ready) #hd,.js body:not(.ready) #rail,.js body:not(.ready) .switch{opacity:0;pointer-events:none}
-/* Each stop is a stretch of scroll; its words stay put for the first part of it. */
-.stop{height:155vh;height:155svh;color:var(--t,inherit)}
-.stop:last-child{height:100vh;height:100svh}
-.copy{position:sticky;top:0;height:100vh;height:100svh;display:flex;align-items:center;padding:0 6vw;touch-action:pan-y}
+/* One stop shows at a time. Without JavaScript they simply follow each other down the page. */
+.js,.js body{height:100%;overflow:hidden;overscroll-behavior:none}
+.stop{color:var(--t,inherit)}
+.copy{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:0 6vw}
+.js .stop{position:fixed;inset:0;pointer-events:none}
+.js .copy{height:100%;min-height:0;overflow-y:auto;scrollbar-width:none;align-items:safe center;padding-top:4.5rem;padding-bottom:6rem;touch-action:pan-y}
+.js .copy.live{pointer-events:auto}
+#dots-map .copy.live{pointer-events:none}
 .words{position:relative;z-index:5;width:min(31rem,36vw)}
-.js .copy{opacity:0;visibility:visible}
+.js .copy{opacity:0}
 .js .copy:not(.live) *{pointer-events:none}
-html:not(.js) .stop{background:var(--c,#a9bbd3);height:auto}
+html:not(.js) .stop{background:var(--c,#a9bbd3)}
+html:not(.js) :is(#bar,#rail,.hint,.maphint){display:none}
 .words h2{margin:0 0 1.1rem;font-weight:700;font-size:clamp(3rem,6.6vw,6.4rem);line-height:.95;letter-spacing:-.015em}
 .words p{text-wrap:pretty}
 .words .lead{margin:0 0 1rem;font-size:clamp(1.2rem,1.65vw,1.5rem);line-height:1.42;font-weight:400}
@@ -118,11 +127,22 @@ html:not(.js) .stop{background:var(--c,#a9bbd3);height:auto}
 .posts a{color:inherit;font-weight:500;text-decoration:none}.posts a:hover{text-decoration:underline;text-underline-offset:4px}
 .posts i{flex:1;min-width:1rem;border-bottom:3px dotted currentColor;opacity:.45;transform:translateY(-.25rem)}
 .hint,.maphint{position:absolute;left:0;right:0;margin:0;text-align:center}
-.hint{bottom:5.6rem}
+.hint{bottom:5.2rem}
 .maphint{top:5.2rem;font-size:1.15rem;font-weight:500}
-.mouse{display:inline-block;width:26px;height:42px;border:3px solid currentColor;border-radius:14px;position:relative}
-.mouse i{position:absolute;left:50%;top:7px;width:5px;height:9px;margin-left:-2.5px;border-radius:3px;background:currentColor;animation:wheel 1.6s ease-in-out infinite}
-@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(11px);opacity:0}100%{opacity:0}}
+button{font-family:inherit;touch-action:manipulation}
+.begin{min-height:52px;padding:0 1.7rem;border:0;border-radius:99px;background:#181a22;color:#fffaf0;font-weight:600;font-size:1.12rem;cursor:pointer}
+#top .copy.live{cursor:pointer}
+/* previous, all the dots, next */
+#bar{position:fixed;left:6vw;right:6vw;bottom:max(1.6rem,env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:space-between;align-items:center;color:var(--fg);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s;pointer-events:none}
+#bar.on{opacity:1;visibility:visible;transition-delay:0s}
+#bar>div{display:flex;gap:.7rem}
+#bar button{display:inline-flex;align-items:center;gap:.6rem;white-space:nowrap;min-height:52px;border:0;padding:0;background:none;color:inherit;font-weight:600;font-size:1.1rem;cursor:pointer;pointer-events:auto}
+#bar #all{padding:0 .8rem 0 0}
+#bar #all:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#bar #prev{width:52px;justify-content:center;border-radius:50%;box-shadow:inset 0 0 0 3px currentColor}
+#bar #next{padding:0 1.1rem 0 1.5rem;border-radius:99px;background:var(--nc);color:var(--nt);box-shadow:0 0 0 3px var(--fg)}
+#bar svg{transition:transform .2s}#bar #next:hover svg{transform:translateX(3px)}#bar #prev:hover svg{transform:translateX(-3px)}
+#bar button:focus-visible,.begin:focus-visible{outline:3px solid var(--fg);outline-offset:5px}
 #dots{position:fixed;inset:0;z-index:5;pointer-events:none}
 .dot{position:absolute;left:0;top:0;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto}
 .dot.off{pointer-events:none;visibility:hidden}
@@ -143,16 +163,17 @@ html:not(.js) .stop{background:var(--c,#a9bbd3);height:auto}
 body:not([data-at=top]):not([data-at=dots-map]) .switch{opacity:0;visibility:hidden}
 .dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 @media (max-width:759px){
-  #hd{padding:.8rem 1.1rem}#hd .logo{font-size:1.5rem}#hd nav{gap:1rem}#hd nav a{font-size:1rem}
-  .copy{align-items:flex-end;padding:0 3.4rem max(2rem,env(safe-area-inset-bottom)) 1.25rem}
+  #hd{padding:.8rem 1.1rem}#hd .logo{font-size:1.5rem}#hd nav{gap:.8rem}#hd nav a{font-size:.95rem}
+  .copy,.js .copy{align-items:safe flex-end;padding:4.5rem 3.4rem calc(5.6rem + env(safe-area-inset-bottom)) 1.25rem}
+  #bar{left:1.25rem;right:1.25rem;bottom:max(1.1rem,env(safe-area-inset-bottom))}#bar button{font-size:1rem}#bar #next{padding:0 .8rem 0 1.2rem}
   .words{width:100%}.words h2{font-size:clamp(2.5rem,12vw,3.6rem);margin-bottom:.7rem}
   .words .lead{font-size:1.12rem;margin-bottom:.7rem}.words .note{font-size:1rem}.words .cta{margin-top:1.2rem}
   .list{font-size:1.02rem;gap:.55rem;margin-top:.9rem}
-  #rail{right:.35rem}.hint{bottom:6rem}.maphint{top:4.6rem}
+  #rail{right:.35rem}.maphint{top:4.6rem}
 }
 @media (max-height:620px){.words h2{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:.6rem}.words .cta{margin-top:1rem}.hint{bottom:3.8rem}}
-@media (max-height:480px){.copy{padding-top:3rem}.words h2{font-size:2.1rem;margin-bottom:.4rem}.words .lead,.list{font-size:1rem;margin-bottom:.4rem}.words .note{font-size:.95rem}.list{gap:.3rem;margin-top:.5rem}.words .cta{margin-top:.7rem}.btn{min-height:44px;font-size:1rem}.posts li{white-space:nowrap}.maphint{top:3.6rem}.hint{display:none}}
-@media (prefers-reduced-motion:reduce){.mouse i{animation:none}@view-transition{navigation:none}}
+@media (max-height:480px){.js .copy{padding-top:3.2rem;padding-bottom:3.6rem}#bar{bottom:.4rem}#bar button{min-height:44px;font-size:1rem}#bar #prev{width:44px}.words h2{font-size:2.1rem;margin-bottom:.4rem}.words .lead,.list{font-size:1rem;margin-bottom:.4rem}.words .note{font-size:.95rem}.list{gap:.3rem;margin-top:.5rem}.words .cta{margin-top:.7rem}.btn{min-height:44px;font-size:1rem}.posts li{white-space:nowrap}.maphint{top:3.6rem}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
 </body>
 </html>
