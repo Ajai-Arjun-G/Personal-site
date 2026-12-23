@@ -50,7 +50,7 @@ export function startHome() {
   }
   function layoutDots() {
     // Six sizes in random places, as far apart as they will go.
-    const base = clamp(Math.min(vw, vh) * (mobile ? 0.075 : 0.062), 24, 58), rand = Math.random, sizes = SIZES.slice().sort(() => rand() - 0.5), places = [];
+    const base = vh < 560 ? vw / 34 : clamp(Math.min(vw, vh) * (mobile ? 0.075 : 0.062), 24, 58), rand = Math.random, sizes = SIZES.slice().sort(() => rand() - 0.5), places = [];
     const worlds = stops.slice(2), left = mobile ? 14 : 40, right = mobile ? 44 : 110, top = mobile ? 120 : 130, bottom = vh - (mobile ? 130 : 110);
     worlds.forEach((_, k) => {
       const r = base * sizes[k], pad = Math.max(r, 74); let best = null, gap = -1e9;
