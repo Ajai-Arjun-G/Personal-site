@@ -1,0 +1,34 @@
+---
+// The day at Wonderla: every ride drawn for the real site, with what Ajai wrote about it there.
+import { rides } from '../data/projects';
+---
+<section class="sec" data-section="My top four">
+  <h2>My top four</h2>
+  <p class="intro">I went as part of an office trip, and I had a blast. There were about 20 rides and I wanted to go on all of them. No rest. I didn’t even have lunch, just a packet of chips at the end of the day.</p>
+  <ol class="top">{rides.top.map((r, i) => <li><img src={`/real/ride-${r.id}.webp`} alt={`Drawing of ${r.name}`} width="800" height="600" loading="lazy" /><div><h3><span>{i + 1}</span>{r.name}</h3><p>{r.text}</p></div></li>)}</ol>
+</section>
+<section class="sec" data-section="The rest">
+  <h2>And the rest of the park</h2>
+  <h3 class="kind">On land</h3>
+  <ul class="rest">{rides.land.map((r) => <li><img src={`/real/ride-${r.id}.webp`} alt={`Drawing of ${r.name}`} width="800" height="600" loading="lazy" /><h4>{r.name}</h4><p>{r.text}</p></li>)}</ul>
+  <h3 class="kind">In the water</h3>
+  <ul class="rest">{rides.water.map((r) => <li><img src={`/real/ride-${r.id}.webp`} alt={`Drawing of ${r.name}`} width="800" height="600" loading="lazy" /><h4>{r.name}</h4><p>{r.text}</p></li>)}</ul>
+</section>
+<section class="sec" data-section="Light it up">
+  <h2>Light it up</h2>
+  <p class="intro">One button turns the whole park to night, with fireworks.</p>
+  <div class="pair"><img src="/shots/wonderla-day.webp" alt="The park by day" width="1440" height="900" loading="lazy" /><img src="/shots/wonderla-night.webp" alt="The same park at night with its lights on" width="1440" height="900" loading="lazy" /></div>
+</section>
+<style>
+  img { display:block; width:100%; height:auto; border-radius:14px; border:3px solid var(--c); background:#fff; }
+  ol, ul { list-style:none; margin:0; padding:0; } p { margin:0; text-wrap:pretty; }
+  .top { display:grid; gap:2.4rem; }
+  .top li { display:grid; grid-template-columns:1fr 1fr; gap:2.4rem; align-items:center; } .top li:nth-child(even) img { order:2; }
+  .top h3 { display:flex; align-items:center; gap:.8rem; margin:0 0 .6rem; font-weight:700; font-size:clamp(1.6rem,3vw,2.3rem); line-height:1.1; }
+  .top h3 span { flex:none; display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:50%; background:#f3d42c; color:var(--d); font-size:1.5rem; }
+  .kind { margin:1.8rem 0 1rem; font-weight:600; font-size:1.5rem; }
+  .rest { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem 1.6rem; }
+  .rest h4 { margin:.9rem 0 .3rem; font-weight:600; font-size:1.2rem; line-height:1.25; } .rest p { font-size:1.05rem; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; }
+  @media (max-width:760px) { .top li, .pair { grid-template-columns:1fr; gap:1rem; } .top li:nth-child(even) img { order:0; } .rest { grid-template-columns:1fr 1fr; gap:1.6rem 1rem; } .rest h4 { font-size:1.08rem; } .rest p { font-size:1rem; } }
+</style>

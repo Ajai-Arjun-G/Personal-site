@@ -68,15 +68,16 @@ html[data-style=clay] .mat{filter:url(#aj-clay)}
 :root{--cream:#f4ecd8;--brass:#c9a24a;--ink:#1c1c1c;--font-logo:'Geist','Segoe UI',system-ui,sans-serif;--font-body:'Source Serif 4',Georgia,serif;--font-hand:'Caveat',cursive}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--wall,#eef3f8);color:var(--ui,#1c2433);font-family:var(--font-body);overscroll-behavior:none}
-#stage{user-select:none;-webkit-user-select:none;position:fixed;inset:0;overflow:hidden;perspective:1700px;perspective-origin:50% 45%;touch-action:none;cursor:grab;background:var(--wall,#eef3f8)}
+#stage{user-select:none;-webkit-user-select:none;position:fixed;inset:0;overflow:hidden;overflow:clip;perspective:1700px;perspective-origin:50% 45%;touch-action:none;cursor:grab;background:var(--wall,#eef3f8)}
 #stage.dragging{cursor:grabbing}
 #world{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;will-change:transform;transform-origin:0 0}
 #wall{position:absolute;left:-3600px;top:-1800px;width:8400px;height:7600px;background-color:var(--wall,#eef3f8)}
 .piece{position:absolute;width:0;height:0;opacity:0;transition:opacity .9s}
-.piece.ready{opacity:1}
+.piece.ready{opacity:1}.piece.on{z-index:2}
 .piece canvas.fr{position:absolute;pointer-events:none;display:block}
 .piece .hit{position:absolute;cursor:pointer;border-radius:4px}
 .piece .hit:focus-visible{outline:3px solid #ffd23f;outline-offset:8px}
+.film{position:absolute;display:block;object-fit:cover;pointer-events:none}
 .glare{position:absolute;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.55) 36%,rgba(255,255,255,.0) 52%,rgba(255,255,255,.28) 70%,transparent 84%);background-size:260% 100%;background-position:var(--gx,50%) 0}
 .cone{position:absolute;pointer-events:none;opacity:.0;transition:opacity 1.2s ease;background:linear-gradient(180deg,rgba(255,232,170,.5),rgba(255,232,170,.14) 38%,transparent 72%);clip-path:polygon(38% 0,62% 0,112% 100%,-12% 100%)}
 .piece.on .cone{opacity:1}
@@ -88,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--wall,#eef3f8);co
 .lamp .arm{left:50%;top:-14px;width:5px;height:30px;margin-left:-2.5px;background:linear-gradient(90deg,#8a6a22,#e6c870,#8a6a22);border-radius:2px}
 .lamp .bulb{left:50%;top:24px;width:150px;height:6px;margin-left:-75px;border-radius:3px;background:#fff6d0;box-shadow:0 0 0 0 rgba(255,230,160,0);transition:box-shadow 1s,opacity 1s;opacity:.35}
 .piece.on .lamp .bulb{opacity:1;box-shadow:0 6px 22px 8px rgba(255,226,150,.65),0 0 60px 20px rgba(255,220,140,.25)}
-.label{position:absolute;left:0;transform:translateX(-50%);width:min(330px,86vw);background:#f4ecd8;color:#2a2620;border-radius:2px;padding:12px 16px 12px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 24px rgba(40,55,90,.22),0 2px 4px rgba(40,55,90,.18);border:1px solid #d6cbb0;opacity:.0;transition:opacity .7s .15s;pointer-events:none}
+.label{position:absolute;left:0;transform:translateX(-50%);transform-origin:50% 0;width:min(330px,86vw);background:#f4ecd8;color:#2a2620;border-radius:2px;padding:12px 16px 12px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 24px rgba(40,55,90,.22),0 2px 4px rgba(40,55,90,.18);border:1px solid #d6cbb0;opacity:.0;transition:opacity .7s .15s;pointer-events:none}
 .piece.on .label{opacity:1;pointer-events:auto}
 .label h3{margin:0 0 1px;font:600 15px/1.25 var(--font-logo);letter-spacing:-.005em}
 .label .med{font:italic 400 12.5px/1.3 var(--font-body);color:#6b6252;margin-bottom:6px}
@@ -130,23 +131,29 @@ header.hd nav a:hover,header.hd nav a:focus-visible{background:rgba(0,0,0,.07);o
 #enter h2{font:700 clamp(40px,7vw,84px)/1 var(--font-logo);letter-spacing:-.03em;margin:.2em 0 .25em}
 #enter p{font:400 1.2rem/1.5 var(--font-body);margin:0 0 1.4rem;opacity:.92}
 #enter .btn{display:inline-block;background:#fff;color:#1c1c1c;font:600 15px var(--font-logo);padding:13px 22px;border-radius:99px;border:0;cursor:pointer;margin-right:10px;text-decoration:none}
+#enter.real{background:none;align-items:flex-end;justify-content:flex-start;padding:0 0 clamp(20px,6vh,64px) clamp(16px,4vw,56px)}
+#enter.real .card{background:rgba(20,18,26,.92);padding:22px 26px 24px;border-radius:6px;max-width:min(430px,calc(100vw - 32px))}
+#enter.real h2{font-size:clamp(32px,4vw,48px)}#enter.real p{font-size:1.05rem;margin-bottom:1rem}#enter .btn{margin-bottom:8px}
 #enter .btn[hidden]{display:none}
+body.inside .chip,body.inside #map{opacity:0;pointer-events:none}
+@media (max-width:760px) and (orientation:portrait){.piece.ready:not(.on){opacity:0}body.inside .piece .label{opacity:0}
+#enter.real{padding:0 12px 60px}#enter.real .card{max-width:none;width:100%;padding:16px 18px 12px}#enter.real h2{font-size:28px;margin:.15em 0}#enter.real p{font-size:.95rem;margin-bottom:.7rem}#enter.real .btn{font-size:14px;padding:12px 16px;margin-right:6px}}
 #enter .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
-@media (max-width:760px){header.hd{padding:12px 14px}.chip{font-size:11px;padding:8px 10px}#map{display:none}#hint{bottom:62px}}
+@media (max-width:760px){header.hd{padding:12px 14px}.chip{font-size:11px;padding:8px 10px}#map,#hint{display:none}}
 </style>
 </head>
 <body>
 <header class="hd">
   <a class="logo" href="#" data-go="name" aria-label="ajai, back to the first painting">ajai<i>.</i></a>
-  <nav aria-label="Main"><a href="/me">Me</a><a href="/blog">Blog</a><a href="/other">Other</a></nav>
+  <nav aria-label="Main"><a href="/me">Me</a><a href="/blog">Blog</a><a href="/projects">Projects</a><a href="/other">Other</a></nav>
 </header>
 <div id="stage" aria-label="A wall of framed paintings. Scroll, drag or use the arrow keys to walk along it.">
   <div id="world"><div id="wall"></div></div>
 </div>
 <div id="vig"></div><div id="dark"></div>
-<div id="hint">scroll to walk the wall<span>↓</span></div>
+<div id="hint">or use the arrow keys<span>↓</span></div>
 <div id="map" aria-label="Route map"></div>
-<section id="enter" role="dialog" aria-modal="true" aria-labelledby="en-h"><div class="card"><small id="en-k"></small><h2 id="en-h"></h2><p id="en-p"></p><a class="btn" href="#" id="en-open">Open the page →</a><button class="btn ghost" id="en-back">← Back to the wall</button></div></section>
+<section id="enter" role="dialog" aria-modal="true" aria-labelledby="en-h"><div class="card"><small id="en-k"></small><h2 id="en-h"></h2><p id="en-p"></p><a class="btn" href="#" id="en-site" hidden>Visit the site →</a><a class="btn" href="#" id="en-open">Open the page →</a><button class="btn ghost" id="en-back">← Back to the wall</button></div></section>
 
 <script is:inline>
 /* ---- shared by every variant: content, helpers, the variant switcher ---- */
@@ -654,29 +661,31 @@ function stylePaint(ac){
 /* ============ the wall: nodes, story, geometry ============ */
 const NODES=[
  {id:'name',   x:0,    y:0,    shape:'rect',  W:720,H:560,fin:'walnut',bw:62,mat:34,paint:pName,    ec:'#1f3a6b',
-  title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Scroll to walk the wall.', brass:true},
- {id:'wonderla',x:960, y:720,  shape:'round', W:640,H:640,fin:'oak',   bw:58,mat:26,paint:pWonderla, ec:'#a8452e',
-  href:'/projects/wonderla', title:'Wonderla', med:'Gouache and SVG, 2026', blurb:'An office trip to Wonderla Chennai, told by a park that never stops moving.', live:true},
- {id:'carbon', x:-120,  y:1500, shape:'arch',  W:520,H:700,fin:'walnut',bw:56,mat:28,paint:pCarbon,   ec:'#3d7a45',
+  title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Click a frame to walk the wall.', brass:true},
+ {id:'wonderla',x:960, y:720,  shape:'round', W:640,H:640,fin:'oak',   bw:58,mat:26,film:'wonderla-frame',
+  href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'SVG and GSAP', blurb:'My day at Wonderla, an office trip in Chennai. Every ride I went on, drawn and moving.', live:true},
+ {id:'township',x:-120,y:1520, shape:'rect',  W:780,H:560,fin:'walnut',bw:58,mat:28,film:'township-frame',
+  href:'/projects/township', site:'https://township-five.vercel.app/', title:'Township', med:'three.js and Supabase', blurb:'A voxel town that runs on your to-do list. Serve tasks as dishes, spend the coins on this street.', live:true},
+ {id:'your-sky',x:-1320,y:1660,shape:'arch',  W:560,H:780,fin:'ebony', bw:56,mat:26,film:'your-sky-frame',
+  href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'SVG, JavaScript and Supabase', blurb:'The people in your life, as stars. Stay in touch and they shine. The names here are made up.', live:true},
+ {id:'carbon', x:1010, y:3140, shape:'arch',  W:520,H:700,fin:'walnut',bw:56,mat:28,paint:pCarbon,   ec:'#3d7a45',
   title:'Carbon footprint', med:'Gouache on canvas, in progress', blurb:'Trips and appliances, counted in grams of CO₂. Simple on purpose.'},
- {id:'cinema', x:-1320, y:1620, shape:'rect',  W:780,H:560,fin:'ebony', bw:54,mat:30,paint:pCinema,   ec:'#7a0f1f',
+ {id:'cinema', x:-1320, y:2960, shape:'rect',  W:780,H:560,fin:'ebony', bw:54,mat:30,paint:pCinema,   ec:'#7a0f1f',
   title:'Cinema hall of fame', med:'Oil, velvet and dust', blurb:'A shrine to favourite films. Posters on the wall and a spotlight that moves.'},
  {id:'money',  x:-130, y:2440, shape:'oval',  W:700,H:540,fin:'gilt',  bw:60,mat:30,paint:pMoney,    ec:'#2c5aa0',
   title:'Where the money went', med:'Ink and watercolour, sample data', blurb:'One record of every rupee, read three ways. Statements in, a river out.'},
- {id:'meadow', x:1010, y:3140, shape:'octa',  W:600,H:600,fin:'white', bw:52,mat:24,paint:pMeadow,   ec:'#4f9a55',
-  title:'Meadow', med:'Gouache, one hill per 100,000 steps', blurb:'A team step race with a trail, hills to unlock and five biomes beyond the meadow.'},
  {id:'blog',   x:1580, y:-70,  shape:'rect',  W:520,H:660,fin:'white', bw:50,mat:30,paint:pBlog,     ec:'#e4572e',
   href:'/blog', title:'Blog', med:'Ink on paper', blurb:'Notes, builds and the odd recipe. Six posts so far.'},
  {id:'me',     x:-1600,y:90,   shape:'oval',  W:470,H:640,fin:'oak',   bw:52,mat:28,paint:pMe,       ec:'#6a3fb0',
   href:'/me', title:'Me', med:'Marker and a sweet tooth', blurb:'Creative at heart, curious about tech, with a soft spot for confectionery.'},
 ];
-const STORY=['name','wonderla','carbon','cinema','money','meadow'];
+const STORY=['name','wonderla','township','your-sky','money','carbon','cinema'];
 const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
 // small unlabelled frames in the same woods, hung in loose clusters
 const FILL=[
  [-760,-250,'round',190,190,'gilt'],[-880,-60,'rect',150,200,'walnut'],[-690,-10,'oval',150,200,'oak'],[-320,-420,'rect',210,150,'ebony'],[420,-430,'octa',170,170,'white'],[520,-250,'rect',130,170,'walnut'],
  [1180,-300,'round',160,160,'oak'],[300,420,'oval',140,190,'gilt'],[1560,780,'rect',170,220,'ebony'],[1690,1010,'round',150,150,'walnut'],[610,1230,'rect',190,150,'white'],
- [-640,1000,'oval',150,200,'walnut'],[-520,1200,'round',160,160,'gilt'],[-1320,880,'rect',210,160,'oak'],[-1540,2160,'octa',170,170,'ebony'],
+ [-640,1000,'oval',150,200,'walnut'],[620,1560,'round',160,160,'gilt'],[-1320,880,'rect',210,160,'oak'],[-1800,2300,'octa',170,170,'ebony'],
  [-1000,2480,'rect',150,200,'oak'],[640,2300,'round',170,170,'walnut'],[740,2600,'rect',130,170,'gilt'],[-740,3040,'oval',150,200,'white'],[330,3300,'rect',200,150,'walnut'],
  [1620,3000,'round',170,170,'gilt'],[1640,3380,'rect',150,200,'oak'],[-1000,3500,'rect',190,150,'ebony'],[-280,3740,'octa',170,170,'oak'],
 ];
@@ -694,6 +703,12 @@ function neighbour(from,dir,tol=55){
 
 /* ============ build the pieces ============ */
 const PAD=80;
+// A real project hangs as a recording of the site itself, behind the frame's opening. It plays while you stand in front of it.
+function film(n,open,bb){
+  const v=document.createElement('video'); v.className='film'; v.muted=v.loop=v.playsInline=true; v.preload='none'; v.poster=`/real/${n.film}.webp`; v.src=`/real/${n.film}.mp4`; v.tabIndex=-1; v.setAttribute('aria-hidden','true');
+  Object.assign(v.style,{left:(bb.x0-n.W/2)+'px',top:(bb.y0-n.H/2)+'px',width:(bb.x1-bb.x0)+'px',height:(bb.y1-bb.y0)+'px',clipPath:`path('${clipPathStr(open.map(p=>[p[0]-bb.x0,p[1]-bb.y0]))}')`});
+  n.video=v; return v;
+}
 function buildPiece(n){
   const el=document.createElement('div'); el.className='piece'; el.style.left=n.x+'px'; el.style.top=n.y+'px'; el.dataset.id=n.id;
   const W=n.W,H=n.H,CW=W+PAD*2,CH=H+PAD*2;
@@ -709,8 +724,9 @@ function buildPiece(n){
     // inner shadow from the frame lip onto the mat
     ctx.save(); ctx.clip(pathOf(o1)); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=14; ctx.shadowOffsetX=3; ctx.shadowOffsetY=5; ctx.fillStyle='#000'; ctx.fill(pathOf([[-400,-400],[W+400,-400],[W+400,H+400],[-400,H+400]],o1),'evenodd'); ctx.restore(); }
   const bb=bbox(o2), ow=bb.x1-bb.x0, oh=bb.y1-bb.y0;
-  const [ac,ax]=layer(ow,oh); n.paint(ax,ow,oh,rng(n.id.split('').reduce((s,c)=>s*31+c.charCodeAt(0),7)));
-  ctx.save(); ctx.clip(pathOf(o2)); ctx.drawImage(stylePaint(ac),bb.x0,bb.y0,ow,oh);
+  if(n.film){ el.appendChild(film(n,o2,bb)); ctx.save(); ctx.globalCompositeOperation='destination-out'; ctx.fill(pathOf(o2)); ctx.restore(); }
+  const [ac,ax]=layer(ow,oh); if(!n.film) n.paint(ax,ow,oh,rng(n.id.split('').reduce((s,c)=>s*31+c.charCodeAt(0),7)));
+  ctx.save(); ctx.clip(pathOf(o2)); if(!n.film) ctx.drawImage(stylePaint(ac),bb.x0,bb.y0,ow,oh);
   ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=22; ctx.shadowOffsetX=4; ctx.shadowOffsetY=7; ctx.fillStyle='#000'; ctx.fill(pathOf([[-400,-400],[W+400,-400],[W+400,H+400],[-400,H+400]],o2),'evenodd');
   ctx.restore();
   ctx.lineWidth=1.6; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.stroke(pathOf(outline(n.shape,W,H,ins+mt-.8)));                  // bevel cut of the mat
@@ -723,23 +739,26 @@ function buildPiece(n){
     el.appendChild(lb);
     const hit=document.createElement('div'); hit.className='hit'; hit.tabIndex=0; hit.setAttribute('role','button'); hit.setAttribute('aria-label',n.title+(n.live?'':' (coming soon)')); Object.assign(hit.style,{left:(-W/2)+'px',top:(-H/2)+'px',width:W+'px',height:H+'px'}); hit.dataset.id=n.id; el.appendChild(hit);
   }
-  world.appendChild(el); n.el=el; requestAnimationFrame(()=>el.classList.add('ready'));
+  world.appendChild(el); n.el=el; sizeLabel(n); requestAnimationFrame(()=>el.classList.add('ready'));
 }
 function bbox(pts){ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; pts.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);}); return {x0,y0,x1,y1}; }
 function clipPathStr(pts){ return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')+' Z'; }
 
 /* ============ the camera ============ */
 const cam={x:0,y:0,z:1}; let tw=null, cur=byId.name, entering=false, tiltX=0, tiltY=0, lastCam={x:0,y:0}, lastT=performance.now();
-const fitZ=n=>clamp(Math.min(vh*.60/(n.H+60),vw*(vw<760?.88:.66)/(n.W+40)),.24,1.5);
-const focus=n=>({x:n.x,y:n.y+Math.min(120,Math.max(40,n.H*.16)),z:fitZ(n)});
+const phone=()=>vw<760&&vh>vw; // on a phone the placard goes under the painting and the pills under that, so everything needs its own room
+const fitZ=n=>phone()?Math.min(vw*.84/n.W,(vh-60-112-165)/(n.H+40)):clamp(Math.min(vh*.60/(n.H+60),vw*(vw<760?.88:.66)/(n.W+40)),.24,1.5);
+const focus=n=>{ const z=fitZ(n); return phone()?{x:n.x,y:n.y-n.H/2+(vh/2-64)/z,z}:{x:n.x,y:n.y+Math.min(120,Math.max(40,n.H*.16)),z}; };
 function goTo(n,o={}){
   if(!n) return; const to=focus(n), from={x:cam.x,y:cam.y,z:cam.z}; const dist=Math.hypot(to.x-from.x,to.y-from.y);
   const dur=reduced()?260:(o.dur??clamp(620+dist*.55,900,2100));
   tw={t0:performance.now(),dur,from,to,dolly:reduced()?0:clamp(dist/3200,.08,.34)};
   setCur(n); hideHint(); if(o.after) tw.after=o.after;
 }
-function setCur(n){ cur=n; MAIN.forEach(m=>m.el&&m.el.classList.toggle('on',m===n)); mapUpdate(); setTimeout(chips,50); }
+function setCur(n){ cur=n; MAIN.forEach(m=>m.el&&m.el.classList.toggle('on',m===n)); playFilm(); mapUpdate(); setTimeout(chips,50); }
+function playFilm(){ for(const m of MAIN) if(m.video){ if(m===cur&&!reduced()) m.video.play().catch(()=>{}); else m.video.pause(); } }
 function bump(dx,dy){ if(tw) return; const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:480,from,to:{...from},bump:[dx*34,dy*34],dolly:0}; }
+function sizeLabel(n){ const l=n.el&&n.el.querySelector('.label'); if(l) l.style.transform=`translateX(-50%) scale(${Math.max(1,.96/fitZ(n)).toFixed(3)})`; } // placards stay readable however small the painting has to be
 function applyCam(){
   const s=cam.z, tx=vw/2-cam.x*s, ty=vh/2-cam.y*s;
   world.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)}) rotateX(${tiltX.toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`;
@@ -808,12 +827,12 @@ document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>
 /* ============ stepping into a painting ============ */
 const en=$('#enter');
 function enter(n){
-  if(entering||!n) return; entering=true; const sz=Math.min(vw/(n.W-n.bw*2),vh/(n.H-n.bw*2))*.96;
-  const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:reduced()?200:1100,from,to:{x:n.x,y:n.y,z:sz},dolly:0};
-  tw.after=()=>{ $('#en-k').textContent=n.live?'Project':(n.href?'Page':'Project · coming soon'); $('#en-h').textContent=n.title; $('#en-p').textContent=n.blurb;
-    en.style.setProperty('--ec',n.ec||'#222'); en.classList.add('on'); const op=$('#en-open'); if(n.href){ op.hidden=false; op.href=n.href; op.textContent=`Open ${n.title} →`; op.focus(); } else { op.hidden=true; op.removeAttribute('href'); $('#en-back').focus(); } };
+  if(entering||!n) return; entering=true; document.body.classList.add('inside'); const sz=Math.min(vw/(n.W-n.bw*2),vh/(n.H-n.bw*2))*.96;
+  const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:reduced()?200:1100,from,to:{x:n.x,y:n.y+(phone()&&n.film?vh*.16/sz:0),z:sz},dolly:0};
+  tw.after=()=>{ $('#en-k').textContent=n.live?n.med:(n.href?'Page':'Still a sketch'); $('#en-h').textContent=n.title; $('#en-p').textContent=n.blurb;
+    en.style.setProperty('--ec',n.ec||'#222'); en.classList.toggle('real',!!n.film); en.classList.add('on'); const st=$('#en-site'); st.hidden=!n.site; if(n.site) st.href=n.site; const op=$('#en-open'); if(n.href){ op.hidden=false; op.href=n.href; op.textContent=n.film?'How it was made':`Open ${n.title} →`; op.focus(); } else { op.hidden=true; op.removeAttribute('href'); $('#en-back').focus(); } if(n.site) $('#en-site').focus(); };
 }
-function leave(quick){ if(!entering) return; en.classList.remove('on'); entering=false; const n=cur; if(quick) return; const to=focus(n); tw={t0:performance.now(),dur:reduced()?200:900,from:{...cam},to,dolly:.12}; }
+function leave(quick){ if(!entering) return; en.classList.remove('on'); document.body.classList.remove('inside'); entering=false; const n=cur; if(quick) return; const to=focus(n); tw={t0:performance.now(),dur:reduced()?200:900,from:{...cam},to,dolly:.12}; }
 $('#en-back').addEventListener('click',()=>leave());
 
 /* ============ wayfinding: edge hints and the route map ============ */
@@ -822,14 +841,15 @@ function chips(){
   chipEls.forEach(c=>c.remove()); chipEls.length=0; if(entering) return;
   const seen=new Map(); const add=(n,why)=>{ if(n&&n!==cur&&!seen.has(n)) seen.set(n,why); };
   const i=STORY.indexOf(cur.id); if(i>=0&&i<STORY.length-1) add(byId[STORY[i+1]],'next'); if(i>0) add(byId[STORY[i-1]],'back');
-  for(const d of ['E','W','S','N','SE','SW','NE','NW']) add(neighbour(cur,d,d.length===1?35:30),'side');
+  if(vw>=760) for(const d of ['E','W','S','N','SE','SW','NE','NW']) add(neighbour(cur,d,d.length===1?35:30),'side');
   const cx=vw/2, cy=vh/2, m=64;
   [...seen.entries()].slice(0,vw<760?2:5).forEach(([n,why])=>{
     const dx=n.x-cur.x, dy=n.y-cur.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
     const tX=ux?((ux>0?vw-m:m)-cx)/ux:1e9, tY=uy?((uy>0?vh-m-30:m+36)-cy)/uy:1e9, t=Math.min(Math.abs(tX),Math.abs(tY));
     const a=Math.atan2(dy,dx)*180/Math.PI; const arrow=['→','↘','↓','↙','←','↖','↑','↗'][Math.round((a+360)%360/45)%8];
-    const c=document.createElement('button'); c.className='chip'; c.innerHTML=`<small>${why==='next'?'scroll':why==='back'?'back':'go'}</small>${n.title} ${arrow}`;
-    c.style.left=clamp(cx+ux*t,90,vw-90)+'px'; c.style.top=clamp(cy+uy*t,100,vh-(vw<760?150:140))+'px'; c.onclick=()=>goTo(n); document.body.appendChild(c); chipEls.push(c); setTimeout(()=>c.classList.add('on'),30+chipEls.length*80);
+    const c=document.createElement('button'); c.className='chip'; c.innerHTML=`<small>${why==='next'?'next':why==='back'?'back':'go'}</small>${n.title} ${arrow}`;
+    const px=clamp(cx+ux*t,108,vw-108), clear=165*Math.max(1,fitZ(cur))+100; c.style.left=(uy>.2&&Math.abs(px-cx)<clear?clamp(cx+(ux<0?-1:1)*clear,108,vw-108):px)+'px'; let py=clamp(cy+uy*t,74,vh-140); if(vw>=760&&px>vw-260&&py>vh-190) py=vh-190; c.style.top=py+'px';
+    if(vw<760){ c.querySelector('small').remove(); const left=why==='back'; c.style.top=(vh-88)+'px'; c.style.left=left?'12px':(vw-12)+'px'; c.style.transform=`translate(${left?0:-100}%,-50%)`; } c.onclick=()=>goTo(n); document.body.appendChild(c); chipEls.push(c); setTimeout(()=>c.classList.add('on'),30+chipEls.length*80);
   });
 }
 const mapEl=$('#map');
@@ -844,7 +864,7 @@ function mapUpdate(){ mapEl.querySelectorAll('.n').forEach(c=>c.classList.toggle
 let hinted=false; function hideHint(){ if(!hinted){ hinted=true; $('#hint').classList.add('off'); } }
 
 /* ============ start-up ============ */
-addEventListener('resize',()=>{ vw=innerWidth; vh=innerHeight; if(!tw&&!entering){ const f=focus(cur); cam.z=f.z; } chips(); });
+addEventListener('resize',()=>{ vw=innerWidth; vh=innerHeight; if(!tw&&!entering){ const f=focus(cur); cam.x=f.x; cam.y=f.y; cam.z=f.z; } MAIN.forEach(sizeLabel); chips(); });
 function init(){
   // the wall
   const pl=plasterTile(); wall.style.backgroundImage=`url(${pl.toDataURL('image/jpeg',.9)})`; wall.style.backgroundSize='512px 512px';
