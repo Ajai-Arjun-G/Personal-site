@@ -30,3 +30,9 @@
   from = "/v/dots*"
   to = "/"
   status = 301
+
+# The first Wonderla page became a proper project page
+[[redirects]]
+  from = "/wonderla"
+  to = "/projects/wonderla"
+  status = 301
