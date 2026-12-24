@@ -1,0 +1,39 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Notebook from '../../components/Notebook.astro';
+import { projects, sketches } from '../../data/projects';
+// Real projects get a small window showing the real thing; sketches are only named.
+---
+<Layout title="Projects · Ajai" description="A park, a town and a sky: things Ajai has built.">
+  <main class="wrap">
+    <Notebook color="var(--nb-blue)" title="Projects">
+      <div class="windows">
+        {projects.map((p) => (
+          <article class="win" style={`--c:${p.dark}`}>
+            <a class="view" href={`/projects/${p.id}`} tabindex="-1" aria-hidden="true"><img src={p.shots[0].src} alt="" width="1440" height="900" loading="lazy" /></a>
+            <div class="about">
+              <h2>{p.name}</h2>
+              <p>{p.lead}</p>
+              <p class="links"><a class="btn" href={p.live}>Visit</a><a href={`/projects/${p.id}`}>How {p.name} works</a></p>
+            </div>
+          </article>
+        ))}
+      </div>
+      <h2 class="next">On the desk</h2>
+      <ul class="sketches">{sketches.map((s) => <li><b>{s.name}.</b> {s.text}</li>)}</ul>
+    </Notebook>
+  </main>
+</Layout>
+<style>
+  .windows { display:grid; gap:calc(var(--g) * 2); }
+  .win { display:grid; grid-template-columns:1.25fr 1fr; gap:var(--g); align-items:start; }
+  .view { display:block; border:3px solid var(--ink); border-radius:12px; overflow:hidden; box-shadow:6px 6px 0 var(--c); transition:transform .2s, box-shadow .2s; }
+  .view:hover { transform:translate(-3px,-3px); box-shadow:9px 9px 0 var(--c); }
+  .view img { display:block; width:100%; height:auto; }
+  .about h2 { margin:0; } .about p { margin:0 0 var(--g); font-size:1.05rem; }
+  .links { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; }
+  .links a { color:var(--ink); font-family:var(--font-logo); font-weight:600; font-size:1rem; }
+  .links .btn { padding:.45rem 1.2rem; border-radius:99px; background:var(--c); color:#fff; text-decoration:none; }
+  .next { margin:calc(var(--g) * 2) 0 0; } .sketches { margin:0; padding:0; list-style:none; }
+  @media (max-width:700px) { .win { grid-template-columns:1fr; } }
+</style>
