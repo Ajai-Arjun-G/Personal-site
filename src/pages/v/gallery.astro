@@ -1,5 +1,6 @@
 ---
 import VariantSwitcher from '../../components/VariantSwitcher.astro';
+import InsidePainting from '../../components/InsidePainting.astro';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -83,20 +84,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--wall,#eef3f8);co
 .lamp .arm{left:50%;top:-14px;width:5px;height:30px;margin-left:-2.5px;background:linear-gradient(90deg,#8a6a22,#e6c870,#8a6a22);border-radius:2px}
 .lamp .bulb{left:50%;top:24px;width:150px;height:6px;margin-left:-75px;border-radius:3px;background:#fff6d0;box-shadow:0 0 0 0 rgba(255,230,160,0);transition:box-shadow 1s,opacity 1s;opacity:.35}
 .piece.on .lamp .bulb{opacity:1;box-shadow:0 6px 22px 8px rgba(255,226,150,.65),0 0 60px 20px rgba(255,220,140,.25)}
-.label{position:absolute;left:0;transform:translateX(-50%);transform-origin:50% 0;width:min(330px,86vw);background:#f4ecd8;color:#2a2620;border-radius:2px;padding:12px 16px 12px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 24px rgba(40,55,90,.22),0 2px 4px rgba(40,55,90,.18);border:1px solid #d6cbb0;opacity:.0;transition:opacity .7s .15s;pointer-events:none}
+.label{position:absolute;left:0;transform:translateX(-50%);transform-origin:50% 0;box-sizing:border-box;width:640px;min-height:66px;display:flex;align-items:center;gap:16px;background:#f4ecd8;color:#2a2620;border-radius:2px;padding:9px 8px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 24px rgba(40,55,90,.22),0 2px 4px rgba(40,55,90,.18);border:1px solid #d6cbb0;opacity:.0;transition:opacity .7s .15s;pointer-events:none}
 .piece.on .label{opacity:1;pointer-events:auto}
-.label h3{margin:0 0 1px;font:600 15px/1.25 var(--font-logo);letter-spacing:-.005em}
-.label .med{font:italic 400 12.5px/1.3 var(--font-body);color:#6b6252;margin-bottom:6px}
-.label p{margin:0;font:400 13.5px/1.42 var(--font-body)}
-.label .go{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:600 12px/1 var(--font-logo);letter-spacing:.04em;text-transform:uppercase;color:#7b3a14;background:none;border:0;padding:6px 0;cursor:pointer}
-.label .go:hover,.walk button:hover{text-decoration:underline}
-.walk{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(60,45,20,.2)}
-.walk button{font:500 12px/1.2 var(--font-logo);color:inherit;opacity:.8;background:none;border:0;padding:4px 0;cursor:pointer;white-space:nowrap}
-.label .soon{display:inline-block;margin-top:8px;font:600 10.5px/1 var(--font-logo);letter-spacing:.08em;text-transform:uppercase;color:#7a7160;border:1px dashed #a89e86;border-radius:99px;padding:5px 9px}
-.label.brass{background:linear-gradient(135deg,#e8cf86,#b78f35 55%,#e0c273);border-color:#8a6a22;color:#2e220a;text-align:center;padding:12px 18px}
-.label.brass h3{font-size:14px;letter-spacing:.2em;text-transform:uppercase}
-.label.brass .med{color:#4b3a14}
-.label.brass p{font-size:13px}
+.label .who{flex:none;max-width:200px}
+.label h3{margin:0;font:600 16px/1.2 var(--font-logo);letter-spacing:-.005em}
+.label .med{font:italic 400 13.5px/1.3 var(--font-body);color:#5f5646}
+.label p{flex:1;margin:0;font:400 14.5px/1.35 var(--font-body);text-wrap:balance}
+.label button{cursor:pointer;border:0;color:inherit}
+.label .go{flex:none;font:600 14px/1 var(--font-logo);color:#fff;background:#7b3a14;border-radius:99px;padding:11px 17px}
+.label .go:hover{background:#5f2b0d}
+.label .step{flex:none;width:40px;height:44px;font:500 18px/1 var(--font-logo);background:none;border-radius:4px}
+.label .step:hover{background:rgba(60,45,20,.1)}
+.label button:focus-visible{outline:3px solid #2f5fa5;outline-offset:2px}
+.label.brass{background:linear-gradient(135deg,#cdbd92,#a89260 55%,#c4b283);border-color:#7d6a40;color:#2a200c}
+.label.brass .med{color:#3f3216}
+body.arriving header.hd,body.arriving .vs,body.arriving #map,body.arriving .chip,body.arriving .piece:not([data-id=name]),body.arriving .piece .label,body.arriving .piece .art,body.arriving .piece .fr.mat,body.arriving .piece .glare{opacity:0!important}
+header.hd,.vs,#map{transition:opacity .9s}
+
 /* chrome */
 header.hd{position:fixed;left:0;right:0;top:0;z-index:30;background:linear-gradient(#f6f3ec 50%,rgba(246,243,236,0));display:flex;justify-content:space-between;align-items:center;padding:16px 26px;pointer-events:none;font-family:var(--font-logo)}
 header.hd a{pointer-events:auto;color:var(--ui);text-decoration:none}
@@ -106,10 +110,6 @@ header.hd nav a{font-weight:500;font-size:14px;padding:7px 12px;border-radius:99
 header.hd nav a:hover,header.hd nav a:focus-visible{background:rgba(0,0,0,.07);outline:none}
 #vig{position:fixed;inset:0;z-index:10;pointer-events:none;background:radial-gradient(ellipse 78% 74% at 50% 46%,transparent 46%,rgba(70,85,120,.05) 80%,rgba(60,70,110,.13) 100%);transition:opacity 1.5s}
 #dark{position:fixed;inset:0;z-index:11;pointer-events:none;background:var(--wall,#eef3f8);opacity:.0;transition:opacity 1.6s}
-#hint{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:20;font:500 13px var(--font-logo);letter-spacing:.14em;text-transform:uppercase;color:var(--ui);opacity:.75;pointer-events:none;text-align:center;transition:opacity .8s}
-#hint span{display:block;margin-top:4px;font-size:18px;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(7px)}}
-#hint.off{opacity:0}
 .chip{position:fixed;z-index:25;bottom:74px;font:600 12px/1 var(--font-logo);letter-spacing:.03em;color:var(--ui);background:rgba(255,255,255,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(0,0,0,.12);border-radius:99px;padding:9px 13px;cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .6s,background .2s;box-shadow:0 4px 14px rgba(40,55,90,.18)}
 .chip.on{opacity:.92}.chip:hover{background:#fff;opacity:1}
 .chip.back{left:12px}.chip.next{right:12px}
@@ -118,26 +118,11 @@ header.hd nav a:hover,header.hd nav a:focus-visible{background:rgba(0,0,0,.07);o
 #map .n{cursor:pointer;fill:rgba(40,50,80,.25);stroke:rgba(40,50,80,.5);stroke-width:1}
 #map .n:hover{fill:var(--c3,#f3c32c)}#map .n.cur{fill:var(--c3,#f3c32c);stroke:var(--ui);stroke-width:1.5}
 #map .cap{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#enter{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:var(--ec,#222);color:#fff}
-#enter.on{display:flex;animation:fadeIn .6s both}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-#enter .card{max-width:min(560px,90vw);text-align:left}
-#enter small{font:600 12px var(--font-logo);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-#enter h2{font:700 clamp(40px,7vw,84px)/1 var(--font-logo);letter-spacing:-.03em;margin:.2em 0 .25em}
-#enter p{font:400 1.2rem/1.5 var(--font-body);margin:0 0 1.4rem;opacity:.92}
-#enter .btn{display:inline-block;background:#fff;color:#1c1c1c;font:600 15px var(--font-logo);padding:13px 22px;border-radius:99px;border:0;cursor:pointer;margin-right:10px;text-decoration:none}
-#enter.real{background:none;align-items:flex-end;justify-content:flex-start;padding:0 0 clamp(20px,6vh,64px) clamp(16px,4vw,56px)}
-#enter.real .card{background:rgba(20,18,26,.92);padding:22px 26px 24px;border-radius:6px;max-width:min(430px,calc(100vw - 32px))}
-#enter.real h2{font-size:clamp(32px,4vw,48px)}#enter.real p{font-size:1.05rem;margin-bottom:1rem}#enter .btn{margin-bottom:8px}
-#enter .btn[hidden]{display:none}
-body.inside .chip,body.inside #map{opacity:0;pointer-events:none}
-@media (max-width:760px) and (orientation:portrait){.walk{display:none}.piece.ready:not(.on){opacity:0}body.inside .piece .label{opacity:0}
-#enter.real{padding:0 12px 60px}#enter.real .card{max-width:none;width:100%;padding:16px 18px 12px}#enter.real h2{font-size:28px;margin:.15em 0}#enter.real p{font-size:.95rem;margin-bottom:.7rem}#enter.real .btn{font-size:14px;padding:12px 16px;margin-right:6px}}
-#enter .btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
-@media (max-width:760px){header.hd{padding:12px 14px}.chip{font-size:11px;padding:8px 10px}#map,#hint{display:none}}
-</style>
+@media (max-width:760px) and (orientation:portrait){.piece.ready:not(.on){opacity:0}
+.label{width:92vw;gap:4px 14px;padding:12px 14px;flex-wrap:wrap}.label .step{display:none}.label .who{flex:1;max-width:none}.label p{order:3;flex:1 0 100%}}
+@media (max-width:760px){header.hd{padding:12px 14px}.chip{font-size:11px;padding:8px 10px}#map{display:none}}</style>
 </head>
-<body>
+<body class="arriving">
 <header class="hd">
   <a class="logo" href="#" data-go="name" aria-label="ajai, back to the first painting">ajai<i>.</i></a>
   <nav aria-label="Main"><a href="/me">Me</a><a href="/blog">Blog</a><a href="/projects">Projects</a><a href="/other">Other</a></nav>
@@ -146,9 +131,7 @@ body.inside .chip,body.inside #map{opacity:0;pointer-events:none}
   <div id="world"><div id="wall"></div></div>
 </div>
 <div id="vig"></div><div id="dark"></div>
-<div id="hint">or use the arrow keys<span>↓</span></div>
 <div id="map" aria-label="Route map"></div>
-<section id="enter" class="real" role="dialog" aria-modal="true" aria-labelledby="en-h"><div class="card"><small id="en-k"></small><h2 id="en-h"></h2><p id="en-p"></p><a class="btn" href="#" id="en-site" hidden>Visit the site →</a><a class="btn" href="#" id="en-open">Open the page →</a><button class="btn ghost" id="en-back">← Back to the wall</button></div></section>
 
 <script is:inline>
 /* ---- shared by every variant: content, helpers, the variant switcher ---- */
@@ -391,7 +374,7 @@ function plasterTile(){
   return c;
 }
 const GS={
- grain:{wall:'#f4f0e6',ui:'#1f2a4a',sh:['rgba(60,50,40,.30)','rgba(60,50,40,.34)'],mat:'#f6f1e4',fin:{walnut:['#3a2a22','#6b4a3a',{ring:.05,streak:.3}],oak:['#c9803f','#e8a964',{ring:.05,streak:.3}],ebony:['#1f2a4a','#3a4a78',{ring:.04,streak:.25}],gilt:['#d9a02c','#f3cf6a',{ring:.04,streak:.25}],white:['#dcd6c6','#faf6ea',{ring:.04,streak:.3}]}},
+ grain:{wall:'#f4f0e6',ui:'#1f2a4a',sh:['rgba(60,50,40,.30)','rgba(60,50,40,.34)'],mat:'#f6f1e4',fin:{walnut:['#3a2a22','#6b4a3a',{ring:.05,streak:.3}],oak:['#c9803f','#e8a964',{ring:.05,streak:.3}],ebony:['#1f2a4a','#3a4a78',{ring:.04,streak:.25}],gilt:['#6f5a35','#a88f5e',{ring:.05,streak:.3}],sage:['#33463d','#5b7264',{ring:.05,streak:.3}],white:['#dcd6c6','#faf6ea',{ring:.04,streak:.3}]}},
  water:{wall:'#f3f6fb',ui:'#5a4f73',sh:['rgba(90,79,115,.22)','rgba(90,79,115,.26)'],mat:'#fffdfb',fin:{walnut:['#a98fc9','#cdb8e8',{ring:.04,streak:.2}],oak:['#f0a99a','#f8cfc3',{ring:.04,streak:.2}],ebony:['#7f93c4','#aab9de',{ring:.04,streak:.2}],gilt:['#e8c77a','#f7e3ad',{ring:.04,streak:.2}],white:['#ece6f2','#fffcff',{ring:.03,streak:.2}]}},
  riso:{wall:'#cfdcee',ui:'#181a22',sh:['rgba(24,26,34,.34)','rgba(24,26,34,.4)'],mat:'#f1ede2',fin:{walnut:['#2f5fa5','#3d72c0',{ring:.02,streak:.1}],oak:['#e84f30','#f26e50',{ring:.02,streak:.1}],ebony:['#181a22','#2c2f3c',{ring:.02,streak:.1}],gilt:['#f3c32c','#f8da6a',{ring:.02,streak:.1}],white:['#e9e4d6','#faf7ee',{ring:.02,streak:.1}]}},
  clay:{wall:'#d8ecf5',ui:'#3a2a3b',sh:['rgba(80,60,110,.26)','rgba(80,60,110,.3)'],mat:'#fbf1e0',fin:{walnut:['#8a6fc4','#b9a3ea',{ring:.03,streak:.12}],oak:['#e07a3a','#f7ae78',{ring:.03,streak:.12}],ebony:['#5d5170','#8d81a4',{ring:.03,streak:.12}],gilt:['#e8b83e','#fbe08a',{ring:.03,streak:.12}],white:['#eadfca','#fffaf0',{ring:.03,streak:.12}]}},
@@ -419,6 +402,7 @@ const PROFILE={
   oak:   [[.04,0,'edge'],[.12,1,'flat'],[.34,0,'flat'],[.08,1,'flat'],[.26,-1,'flat'],[.10,.4,'flat'],[.06,0,'edge']],
   ebony: [[.05,0,'edge'],[.22,1,'flat'],[.12,.2,'flat'],[.18,-1,'flat'],[.20,.9,'flat'],[.15,-.5,'flat'],[.08,0,'edge']],
   gilt:  [[.04,0,'edge'],[.12,1,'flat'],[.10,0,'flat'],[.14,1,'bead'],[.16,-1,'flat'],[.18,.4,'flat'],[.14,-.8,'flat'],[.08,.8,'flat'],[.04,0,'edge']],
+  sage:  [[.05,0,'edge'],[.14,1,'flat'],[.30,.1,'flat'],[.12,-1,'flat'],[.20,.7,'flat'],[.11,-.4,'flat'],[.08,0,'edge']],
   white: [[.04,0,'edge'],[.20,1,'flat'],[.32,.1,'flat'],[.20,-1,'flat'],[.16,.5,'flat'],[.08,0,'edge']],
 };
 const SIDE={top:.9,left:.62,right:-.55,bottom:-.9};
@@ -453,7 +437,7 @@ function drawFrame(n,ctx,pad){
     if(b[2]==='bead'){                                                 // a row of gilded beads
       const mid=outline(shape,W,H,bw*(bounds[bi]+bounds[bi+1])/2/cum), step=bw*.17; let carry=0;
       for(let i=0;i<mid.length;i++){ const a=mid[i], c=mid[(i+1)%mid.length], L=Math.hypot(c[0]-a[0],c[1]-a[1]); let t=carry; while(t<L){ const px=a[0]+(c[0]-a[0])*t/L, py=a[1]+(c[1]-a[1])*t/L, r=step*.44;
-          const g=ctx.createRadialGradient(px-r*.35,py-r*.4,r*.1,px,py,r); g.addColorStop(0,'#fff3bf'); g.addColorStop(.55,'#d9b252'); g.addColorStop(1,'#7a5a17'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,TAU); ctx.fill(); t+=step; } carry=t-L; }
+          const g=ctx.createRadialGradient(px-r*.35,py-r*.4,r*.1,px,py,r); g.addColorStop(0,'#d9c9a0'); g.addColorStop(.55,'#9c8350'); g.addColorStop(1,'#4d3d20'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(px,py,r,0,TAU); ctx.fill(); t+=step; } carry=t-L; }
     }
   });
   // a hairline of light on the outer top-left edge, dark on the inner lip
@@ -464,45 +448,45 @@ function drawFrame(n,ctx,pad){
 /* ============ the wall: nodes, story, geometry ============ */
 const NODES=[
  {id:'name',   x:0,    y:0,    shape:'rect',  W:720,H:560,fin:'walnut',bw:62,mat:34, brass:true,
-  title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Click a painting to walk up to it.'},
+  title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Click a painting to go inside it.'},
  {id:'wonderla',x:1300,y:560,  shape:'round', W:640,H:640,fin:'oak',   bw:58,mat:26, live:true,
-  href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'The park at dusk', blurb:'My day at Wonderla, an office trip in Chennai. Every ride I went on, drawn and moving.'},
+  href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'The park at dusk', blurb:'An office trip to Wonderla Chennai, and every ride I went on.'},
  {id:'township',x:60,  y:1560, shape:'rect',  W:780,H:560,fin:'walnut',bw:58,mat:28, live:true,
-  href:'/projects/township', site:'https://township-five.vercel.app/', title:'Township', med:'The street, with clouds', blurb:'A voxel town that runs on your to-do list. Serve tasks as dishes, spend the coins on this street.'},
+  href:'/projects/township', site:'https://township-five.vercel.app/', title:'Township', med:'The street, with clouds', blurb:'A little town that runs on your to-do list.'},
  {id:'your-sky',x:-1300,y:1480,shape:'arch',  W:560,H:780,fin:'ebony', bw:56,mat:26, live:true,
-  href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'Orion', blurb:'The people in your life, as stars. Stay in touch and they shine.'},
+  href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'A galaxy', blurb:'The people in your life, as stars. Stay in touch and they shine.'},
  {id:'cinema', x:-1560,y:2960, shape:'rect',  W:780,H:560,fin:'ebony', bw:54,mat:30,
-  title:'Cinema hall of fame', med:'The last row', blurb:'A shrine to old films and the people in them. Not built yet.'},
- {id:'money',  x:-160, y:2900, shape:'oval',  W:700,H:540,fin:'gilt',  bw:60,mat:30,
-  title:'Where the money went', med:'One river in, many streams out', blurb:'One record of every rupee and where it flowed. Not built yet.'},
+  title:'Cinema hall of fame', med:'The last row', blurb:'For old films and the people in them. Not built yet.'},
+ {id:'money',  x:-160, y:2900, shape:'oval',  W:700,H:540,fin:'sage',  bw:60,mat:30,
+  title:'Where the money went', med:'One river in, many streams out', blurb:'Every rupee, and where it flowed. Not built yet.'},
  {id:'carbon', x:1240, y:2560, shape:'arch',  W:520,H:700,fin:'walnut',bw:56,mat:28,
-  title:'Carbon footprint', med:'The bus in the rain', blurb:'Trips and appliances, counted in grams of CO₂. Not built yet.'},
+  title:'Carbon footprint', med:'The bus in the rain', blurb:'Trips and appliances, counted in CO₂. Not built yet.'},
  {id:'blog',   x:1560, y:-560, shape:'rect',  W:520,H:660,fin:'white', bw:50,mat:30,
-  href:'/blog', title:'Blog', med:'Desk by the window', blurb:'Notes, builds and the odd recipe.'},
+  href:'/blog', title:'Blog', med:'Desk by the window', blurb:'Notes on what I am building and learning.'},
  {id:'me',     x:-1360,y:20,   shape:'oval',  W:470,H:640,fin:'oak',   bw:52,mat:28,
-  href:'/me', title:'Me', med:'Still life with sweets', blurb:'Creative at heart, curious about tech, with a soft spot for confectionery.'},
+  href:'/me', title:'Me', med:'The desk at midnight', blurb:'Creative at heart, curious about tech.'},
 ];
 const STORY=NODES.map(n=>n.id); // the order Back and Next follow, round and round
 const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
 // small unlabelled frames in the same woods, hung in loose clusters
 // (placed so that no name plate ever covers one)
 const FILL=[
- [960,-560,'round',190,190,'gilt','s-balloon'],
- [-650,1500,'rect',150,200,'walnut','s-taurus'],
- [-2220,2710,'oval',150,200,'oak','s-splash'],
- [-720,-370,'rect',210,160,'ebony','s-cherries'],
- [520,2740,'octa',180,180,'white','s-phonebox'],
- [360,3110,'rect',150,190,'oak','s-leo'],
- [-750,240,'round',170,170,'walnut','s-coaster'],
- [670,2340,'oval',160,210,'gilt','s-lemons'],
- [-680,1080,'round',190,190,'gilt','s-kite'],
- [730,-290,'rect',150,200,'walnut','s-projector'],
- [800,690,'oval',150,200,'oak','s-cygnus'],
- [1900,2840,'rect',210,160,'ebony','s-train'],
- [720,1520,'octa',180,180,'white','s-pool'],
- [970,-820,'rect',150,190,'oak','s-scorpius'],
- [1850,320,'round',170,170,'walnut','s-burger'],
- [-800,3110,'oval',160,210,'gilt','s-beach'],
+ [610,210,'round',190,190,'sage','s-balloon'],
+ [-620,1190,'rect',150,200,'walnut','s-taurus'],
+ [-570,-150,'oval',150,200,'oak','s-splash'],
+ [1070,-470,'rect',210,160,'ebony','s-cherries'],
+ [-990,3020,'octa',180,180,'white','s-phonebox'],
+ [540,2810,'rect',150,190,'oak','s-leo'],
+ [1990,-660,'round',170,170,'walnut','s-coaster'],
+ [-900,2580,'oval',160,210,'walnut','s-lemons'],
+ [1890,300,'round',190,190,'gilt','s-kite'],
+ [-930,-190,'rect',150,200,'walnut','s-projector'],
+ [820,2060,'oval',150,200,'oak','s-cygnus'],
+ [1870,2340,'rect',210,160,'ebony','s-train'],
+ [-590,1520,'octa',180,180,'white','s-pool'],
+ [-690,2580,'rect',150,190,'gilt','s-scorpius'],
+ [1060,-960,'round',170,170,'walnut','s-burger'],
+ [-1890,50,'oval',160,210,'ebony','s-beach'],
 ];
 FILL.forEach(([x,y,shape,W,H,fin,art],i)=>{ const m=Math.min(W,H); NODES.push({id:'f'+i,x,y,shape,W,H,fin,bw:Math.round(m*.15),mat:Math.round(m*.1),art,filler:true}); });
 const MAIN=NODES.filter(n=>!n.filler);
@@ -550,7 +534,7 @@ function buildPiece(n){
   if(!n.filler){
     const lb=document.createElement('div'); lb.className='label'+(n.brass?' brass':''); lb.style.top=(H/2+40)+'px';
     const k=STORY.indexOf(n.id), back=byId[STORY[(k+STORY.length-1)%STORY.length]], next=byId[STORY[(k+1)%STORY.length]];
-    lb.innerHTML=`<h3>${n.title}</h3><div class="med">${n.med}</div><p>${n.blurb}</p>`+(n.brass?'':`<button class="go" data-enter="${n.id}">Step closer →</button>`)+`<div class="walk"><button data-walk="${back.id}">← ${back.title}</button><button data-walk="${next.id}">${next.title} →</button></div>`;
+    lb.innerHTML=`<button class="step" data-walk="${back.id}" aria-label="Back to ${back.title}" title="${back.title}">←</button><div class="who"><h3>${n.title}</h3><div class="med">${n.med}</div></div><p>${n.blurb}</p>`+(n.brass?'':`<button class="go" data-enter="${n.id}">Go inside</button>`)+`<button class="step" data-walk="${next.id}" aria-label="On to ${next.title}" title="${next.title}">→</button>`;
     el.appendChild(lb);
     const hit=document.createElement('div'); hit.className='hit'; hit.tabIndex=0; hit.setAttribute('role','button'); hit.setAttribute('aria-label',n.title); Object.assign(hit.style,{left:(-W/2)+'px',top:(-H/2)+'px',width:W+'px',height:H+'px'}); hit.dataset.id=n.id; el.appendChild(hit);
   }
@@ -562,7 +546,7 @@ function clipPathStr(pts){ return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '
 /* ============ the camera ============ */
 const cam={x:0,y:0,z:1}; let tw=null, cur=byId.name, entering=false, tiltX=0, tiltY=0, lastCam={x:0,y:0}, lastT=performance.now();
 const phone=()=>vw<760&&vh>vw; // on a phone the placard goes under the painting and the pills under that, so everything needs its own room
-const TOP=56, FOOT=62, PLATE=190; // room for the menu, the design switcher, and a name plate
+const TOP=56, FOOT=62, PLATE=88; // room for the menu, the design switcher, and a name plate
 const plateScale=z=>Math.max(1,.96/z); // name plates stay readable however small the painting has to be
 function fitZ(n){
   if(phone()) return Math.min(vw*.84/n.W,(vh-60-112-165)/(n.H+40));
@@ -576,7 +560,7 @@ function goTo(n,o={}){
   if(!n) return; const to=focus(n), from={x:cam.x,y:cam.y,z:cam.z}; const dist=Math.hypot(to.x-from.x,to.y-from.y);
   const dur=reduced()?260:(o.dur??clamp(620+dist*.55,900,2100));
   tw={t0:performance.now(),dur,from,to,dolly:reduced()?0:clamp(dist/3200,.08,.34)};
-  setCur(n); hideHint(); if(o.after) tw.after=o.after;
+  setCur(n); if(o.after) tw.after=o.after;
 }
 function setCur(n){ cur=n; MAIN.forEach(m=>m.el&&m.el.classList.toggle('on',m===n)); mapUpdate(); setTimeout(chips,50); }
 function bump(dx,dy){ if(tw) return; const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:480,from,to:{...from},bump:[dx*34,dy*34],dolly:0}; }
@@ -622,7 +606,7 @@ let drag=null;
 stage.addEventListener('pointerdown',e=>{ if(entering||e.target.closest('.label button')||e.button>0) return; drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,moved:false,vx:0,vy:0,t:performance.now(),px:e.clientX,py:e.clientY,id:e.pointerId}; });
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-  if(!drag.moved&&Math.hypot(dx,dy)>9){ drag.moved=true; tw=null; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); hideHint(); }
+  if(!drag.moved&&Math.hypot(dx,dy)>9){ drag.moved=true; tw=null; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); }
   if(drag.moved){ const now=performance.now(), d=Math.max(1,now-drag.t); drag.vx=(e.clientX-drag.px)/d; drag.vy=(e.clientY-drag.py)/d; drag.t=now; drag.px=e.clientX; drag.py=e.clientY; cam.x=drag.cx-dx/cam.z; cam.y=drag.cy-dy/cam.z; }
 });
 function endDrag(e){
@@ -635,28 +619,28 @@ addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag)
 stage.addEventListener('click',e=>{
   if(entering) return; const go=e.target.closest('[data-enter]'); if(go){ e.stopPropagation(); enter(byId[go.dataset.enter]); return; }
   const walk=e.target.closest('[data-walk]'); if(walk){ goTo(byId[walk.dataset.walk]); return; }
-  if(drag&&drag.moved) return; const hit=e.target.closest('.hit'); if(!hit) return; const n=byId[hit.dataset.id]; if(n===cur&&!n.brass) enter(n); else goTo(n);
+  if(drag&&drag.moved) return; const hit=e.target.closest('.hit'); if(!hit) return; const n=byId[hit.dataset.id]; if(n.brass) goTo(n); else enter(n);
 });
-stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('hit')){ e.preventDefault(); const n=byId[e.target.dataset.id]; if(n===cur&&!n.brass) enter(n); else goTo(n); } });
+stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('hit')){ e.preventDefault(); const n=byId[e.target.dataset.id]; if(n.brass) goTo(n); else enter(n); } });
 addEventListener('keydown',e=>{
-  if(entering){ if(e.key==='Escape') leave(); return; }
+  if(entering) return;
   const k=e.key; if(e.target.closest&&e.target.closest('.hit')&&(k==='Enter'||k===' ')) return;
   if(k==='ArrowRight') move('E'); else if(k==='ArrowLeft') move('W'); else if(k==='ArrowDown'||k==='PageDown'||k===' '){ e.preventDefault(); stepStory(1); } else if(k==='ArrowUp'||k==='PageUp'){ e.preventDefault(); stepStory(-1); }
   else if(k==='Home') goTo(byId.name); else if(k==='Enter'&&!cur.brass) enter(cur); else return; e.preventDefault&&0;
 });
-document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); if(entering) leave(true); goTo(byId[a.dataset.go]); }));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); if(entering) return; goTo(byId[a.dataset.go]); }));
 
 
-/* ============ stepping into a painting ============ */
-const en=$('#enter');
-function enter(n){
-  if(entering||!n) return; entering=true; document.body.classList.add('inside'); const sz=Math.min(vw/(n.W-n.bw*2),vh/(n.H-n.bw*2))*.96;
-  const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:reduced()?200:1100,from,to:{x:n.x,y:n.y+(phone()?vh*.16/sz:0),z:sz},dolly:0};
-  tw.after=()=>{ $('#en-k').textContent=n.live?'Real project':(n.href?'Page':'Not built yet'); $('#en-h').textContent=n.title; $('#en-p').textContent=n.blurb;
-    en.classList.add('on'); const st=$('#en-site'); st.hidden=!n.site; if(n.site) st.href=n.site; const op=$('#en-open'); if(n.href){ op.hidden=false; op.href=n.href; op.textContent=n.live?'How it was made':`Open ${n.title} →`; op.focus(); } else { op.hidden=true; op.removeAttribute('href'); $('#en-back').focus(); } if(n.site) $('#en-site').focus(); };
+/* ============ going into a painting (the scenes themselves are in src/scripts/gallery/inside.js) ============ */
+const parts=new Promise(ok=>{ if(window.GalleryParts) ok(window.GalleryParts); else addEventListener('gallery-parts',()=>ok(window.GalleryParts),{once:true}); });
+async function enter(n){
+  if(entering||!n||n.brass||n.filler) return; entering=true; if(n!==cur) setCur(n);
+  const P=await parts; P.preload(n.id); const z=Math.max(vw/(n.W-n.bw*2-n.mat*2),vh/(n.H-n.bw*2-n.mat*2))*1.04;           // until the picture is all you can see
+  const d=Math.hypot(n.x-cam.x,n.y-cam.y); let opened=false;
+  const go=async()=>{ if(opened||!entering) return; opened=true; if(!await P.openInside(n.id,()=>leave())) leave(); };
+  tw={t0:performance.now(),dur:reduced()?200:clamp(1100+d*.45,1100,2000),from:{...cam},to:{x:n.x,y:n.y,z},dolly:0,after:go};
 }
-function leave(quick){ if(!entering) return; en.classList.remove('on'); document.body.classList.remove('inside'); entering=false; const n=cur; if(quick) return; const to=focus(n); tw={t0:performance.now(),dur:reduced()?200:900,from:{...cam},to,dolly:.12}; }
-$('#en-back').addEventListener('click',()=>leave());
+function leave(){ if(!entering) return; entering=false; tw={t0:performance.now(),dur:reduced()?200:1000,from:{...cam},to:focus(cur),dolly:0}; chips(); const b=cur.el&&cur.el.querySelector('.go'); b&&b.focus({preventScroll:true}); }
 
 /* ============ wayfinding: edge hints and the route map ============ */
 const chipEls=[];
@@ -672,29 +656,36 @@ const mapEl=$('#map');
   const xs=MAIN.map(n=>n.x), ys=MAIN.map(n=>n.y), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys), sw=112, sh=Math.round(sw*(y1-y0)/(x1-x0)*.9);
   const P=n=>[6+(n.x-x0)/(x1-x0)*(sw-12), 6+(n.y-y0)/(y1-y0)*(sh-12)];
   mapEl.innerHTML=`<svg viewBox="0 0 ${sw} ${sh}" height="${sh}" role="img" aria-label="Route map">${MAIN.map(n=>{const p=P(n); return `<circle class="n" data-id="${n.id}" cx="${p[0]}" cy="${p[1]}" r="${n.id==='name'?5.5:4.5}"><title>${n.title}</title></circle>`;}).join('')}</svg><div class="cap" id="mapcap"></div>`;
-  mapEl.addEventListener('click',e=>{ const c=e.target.closest('.n'); if(c){ if(entering) leave(true); goTo(byId[c.dataset.id]); } });
+  mapEl.addEventListener('click',e=>{ const c=e.target.closest('.n'); if(c){ if(entering) return; goTo(byId[c.dataset.id]); } });
 })();
 function mapUpdate(){ mapEl.querySelectorAll('.n').forEach(c=>c.classList.toggle('cur',c.dataset.id===cur.id)); const cap=$('#mapcap'); if(cap) cap.textContent=cur.title; }
-let hinted=false; function hideHint(){ if(!hinted){ hinted=true; $('#hint').classList.add('off'); } }
-
 /* ============ start-up ============ */
 addEventListener('resize',()=>{ vw=innerWidth; vh=innerHeight; if(!tw&&!entering){ const f=focus(cur); cam.x=f.x; cam.y=f.y; cam.z=f.z; } MAIN.forEach(sizeLabel); chips(); });
+// First visit: the name is painted, then framed, then everything else comes in.
+async function opening(f,hang){
+  const n=byId.name, el=n.el, fr=el.querySelector('.fr'), art=el.querySelector('.art'), k=1.12;
+  cam.x=n.x; cam.y=n.y; cam.z=Math.min(f.z*k,vw*.9/n.W); entering=true; let clear=null;
+  try{ const P=await Promise.race([parts,new Promise(r=>setTimeout(r,4000))]); if(P) clear=await P.paintName({piece:el,box:{x:parseFloat(art.style.left),y:parseFloat(art.style.top),w:parseFloat(art.style.width),h:parseFloat(art.style.height)},frame:fr}); }catch(e){ console.warn(e); }
+  el.classList.add('hung'); entering=false; hang(); tw={t0:performance.now()+150,dur:1300,from:{...cam},to:f,dolly:0};
+  setTimeout(()=>{ document.body.classList.remove('arriving'); chips(); setTimeout(()=>clear&&clear(),900); },250);
+}
 function init(){
   // the wall
   const pl=plasterTile(); wall.style.backgroundImage=`url(${pl.toDataURL('image/jpeg',.9)})`; wall.style.backgroundSize='512px 512px';
-  const f=focus(byId.name); cam.x=f.x; cam.y=f.y; cam.z=f.z*1.06; setCur(byId.name); applyCam(); requestAnimationFrame(loop);
-  // hang the paintings: the first one at once, the rest in the background
+  const f=focus(byId.name); cam.x=f.x; cam.y=f.y; cam.z=f.z; setCur(byId.name); applyCam(); requestAnimationFrame(loop);
   buildPiece(byId.name); byId.name.el.classList.add('on'); $('#dark').style.opacity=0;
-  tw={t0:performance.now()+500,dur:1800,from:{...cam},to:f,dolly:0};
   const rest=NODES.filter(n=>n!==byId.name).sort((a,b)=>Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)); let i=0;
-  (function next(){ if(i>=rest.length){ return; } buildPiece(rest[i++]); if(rest[i-1]===cur) rest[i-1].el.classList.add('on'); setTimeout(next,16); })();
-  setTimeout(()=>{ if(!chipEls.length) chips(); },9000);
+  const hang=()=>(function next(){ if(i>=rest.length) return; buildPiece(rest[i++]); if(rest[i-1]===cur) rest[i-1].el.classList.add('on'); setTimeout(next,30); })();
+  const asked=byId[location.hash.slice(1)], seen=(()=>{ try{ const s=sessionStorage.getItem('gallery-seen'); sessionStorage.setItem('gallery-seen','1'); return s&&performance.getEntriesByType('navigation')[0]?.type!=='reload'; }catch(e){ return false; } })();
+  if(asked||seen||reduced()){ document.body.classList.remove('arriving'); tw={t0:performance.now(),dur:900,from:{...cam},to:f,dolly:0}; hang(); if(asked) enter(asked); }
+  else opening(f,hang);
   window.__g={goTo,byId,cam,NODES,enter,leave,STORY,neighbour};
 }
 const ready=[document.fonts.load("600 80px Caveat"),document.fonts.load("600 16px Geist"),document.fonts.load("16px 'Source Serif 4'")];
 Promise.race([Promise.all(ready),new Promise(r=>setTimeout(r,1500))]).then(init);
 })();
 </script>
+<InsidePainting />
 <VariantSwitcher />
 </body>
 </html>
