@@ -463,7 +463,7 @@ const NODES=[
   href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'A galaxy', blurb:'The people in your life, as stars. Stay in touch and they shine.'},
  {id:'cinema', x:-1560,y:2960, mount:'flush', pw:740,ar:1.6,fin:'black', bw:26, art:'in/cinema',
   title:'Cinema hall of fame', med:'The last row', blurb:'For old films and the people in them. Not built yet.'},
- {id:'money',  x:-160, y:2900, mount:'canvas',pw:720,ar:1.6,
+ {id:'money',  x:-160, y:2900, mount:'flush', pw:700,ar:1.6,fin:'black',bw:24, art:'in/money',
   title:'Where the money went', med:'One river in, many streams out', blurb:'Every rupee, and where it flowed. Not built yet.'},
  {id:'carbon', x:1240, y:2560, mount:'flush', pw:620,ar:1.6,fin:'walnut',bw:46, art:'in/rain',
   title:'Carbon footprint', med:'The bus in the rain', blurb:'Trips and appliances, counted in CO₂. Not built yet.'},
@@ -475,29 +475,36 @@ const NODES=[
 const STORY=NODES.map(n=>n.id); // the order Back and Next follow, round and round
 const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
 // small unlabelled pieces in loose clusters (placed so that no name plate ever covers one); m- pictures are the modern ones
-const FILL=[ // [x, y, mount, picture width, frame, picture, width/height, shape]; round, oval and octagon frames hold only pictures painted for them
- [610,210,'flush',150,'sage','p-cat'],
- [-620,1190,'canvas',150,'','p-pear'],
- [-570,-150,'mat',120,'oak','m-shapes'],
- [1070,-470,'flush',170,'black','s-cherries'],
- [-990,3020,'canvas',170,'','m-cutout'],
- [540,2810,'flush',140,'oak','p-dog',448/576,'oval'],
- [1990,-660,'flush',160,'white','p-teacup',1,'octa'],
- [-900,2580,'canvas',150,'','s-lemons'],
- [1890,300,'flush',170,'black','p-fish',1,'round'],
- [-930,-190,'flush',140,'gilt','p-lady',448/576,'oval'],
- [820,2060,'mat',130,'black','p-kingfisher',448/576],
- [1870,2340,'flush',150,'ebony','p-sunflower',448/576],
- [-590,1520,'flush',170,'sage','p-parrot',1,'round'],
- [-690,2580,'mat',130,'black','p-owl'],
- [1060,-960,'canvas',150,'','m-field',420/546],
- [-1890,50,'mat',150,'white','p-bluebird',576/448],
+// Small pieces hang beside the big ones, so most are in view while you look at a painting.
+// [next to, side (-1 left, 1 right), 'top' or 'bottom' edge lined up, mount, picture width, frame, picture, width/height, shape]
+// Round, oval and octagon frames hold only pictures painted for them.
+const FILL=[
+ ['name',-1,'top','mat',130,'oak','m-shapes'],
+ ['name',1,'top','flush',170,'sage','p-cat'],
+ ['name',-1,'bottom','flush',160,'white','p-teacup',1,'octa'],
+ ['wonderla',1,'top','flush',180,'black','p-mango',1,'round'],
+ ['wonderla',-1,'bottom','flush',160,'black','s-cherries'],
+ ['township',-1,'top','canvas',160,'','p-pear'],
+ ['township',1,'top','mat',140,'black','p-kingfisher',448/576],
+ ['your-sky',1,'top','mat',140,'black','p-owl'],
+ ['your-sky',-1,'top','flush',150,'gilt','p-lady',448/576,'oval'],
+ ['cinema',1,'top','canvas',180,'','m-cutout'],
+ ['cinema',-1,'top','canvas',160,'','s-lemons'],
+ ['money',1,'top','flush',150,'oak','p-dog',448/576,'oval'],
+ ['carbon',-1,'top','flush',150,'ebony','p-sunflower',448/576],
+ ['carbon',1,'top','flush',180,'black','p-fish',1,'round'],
+ ['blog',-1,'top','canvas',150,'','m-field',420/546],
+ ['blog',1,'top','flush',170,'white','p-coffee',1,'octa'],
+ ['me',-1,'top','mat',160,'white','p-bluebird',576/448],
+ ['me',1,'top','canvas',230,'','p-auto',576/448],
 ];
-FILL.forEach(([x,y,mount,pw,fin,art,ar=1,shape='rect'],i)=>{ NODES.push({id:'f'+i,x,y,mount,pw,ar,shape,fin,bw:Math.round(pw*(fin==='black'?.07:.1)),mat:Math.round(pw*.2),art,filler:true}); });
+FILL.forEach(([host,side,edge,mount,pw,fin,art,ar=1,shape='rect'],i)=>{ NODES.push({id:'f'+i,host,side,edge,mount,pw,ar,shape,fin,bw:Math.round(pw*(fin==='black'?.07:.1)),mat:Math.round(pw*.2),art,filler:true}); });
 for(const n of NODES){ // size each frame around its picture
   if(n.mount==='canvas'){ n.bw=0; n.mat=0; } else if(n.mount==='flush') n.mat=0;
   n.shape??='rect'; n.ph=Math.round(n.pw/n.ar); n.W=n.pw+2*(n.bw+n.mat); n.H=n.ph+2*(n.bw+n.mat);
 }
+for(const n of NODES){ if(!n.host) continue; const h=NODES.find(m=>m.id===n.host); // place each small piece beside its painting
+  n.x=h.x+n.side*(h.W/2+40+n.W/2); n.y=n.edge==='top'?h.y-h.H/2+n.H/2:h.y+h.H/2-n.H/2; }
 const MAIN=NODES.filter(n=>!n.filler);
 
 /* directions on the wall: 8 compass sectors, chosen by angle and distance */
@@ -519,7 +526,7 @@ function drawName(x,w,h,part='all'){
   if(part==='ground') return;
   const fs=h*.62; x.font=`600 ${fs}px Caveat, cursive`; x.textBaseline='alphabetic';
   const a=x.measureText('ajai').width, dot=x.measureText('.').width, x0=(w-a-dot)/2, y=h*.6;
-  x.fillStyle='#e0672f'; x.fillText('ajai',x0,y); x.fillStyle='#24225a'; x.fillText('.',x0+a,y);
+  x.fillStyle='#24225a'; x.fillText('ajai',x0,y); x.fillStyle='#e0672f'; x.fillText('.',x0+a,y);
 }
 function canvasOf(n,open,bb){
   if(n.id==='name'){
@@ -576,7 +583,7 @@ const TOP=56, FOOT=62, PLATE=88; // room for the menu, the design switcher, and 
 const plateScale=z=>Math.max(1,.96/z); // name plates stay readable however small the painting has to be
 function fitZ(n){
   if(phone()) return Math.min(vw*.84/n.W,(vh-60-112-165)/(n.H+40));
-  const z=Math.min((vh-TOP-FOOT-PLATE)/(n.H+40),vw*.66/(n.W+40)); return Math.max(.2,z>.96?Math.min((vh-TOP-FOOT)/(n.H+40+PLATE),1.35):z);
+  const z=Math.min((vh-TOP-FOOT-PLATE)/(n.H+40),vw*.56/(n.W+40)); return Math.max(.2,z>.96?Math.min((vh-TOP-FOOT)/(n.H+40+PLATE),1.35,vw*.56/(n.W+40)):z);
 }
 function focus(n){ // painting and name plate together sit in the middle of the free space
   const z=fitZ(n); if(phone()) return {x:n.x,y:n.y-n.H/2+(vh/2-64)/z,z};

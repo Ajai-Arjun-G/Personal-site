@@ -150,18 +150,11 @@ const WORLDS = {
     },
   },
   money: {
-    a: 'money', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
-    // the same bands as public/gallery/money.webp: [top at the start, height, top at the end, bottom at the end], as parts of the height
-    x0: .17, x1: .86, bands: [[.2, .156, .05, .1904], [.356, .12, .23, .338], [.476, .102, .395, .4868], [.578, .084, .54, .6156], [.662, .072, .675, .7398], [.734, .066, .8, .8594]],
-    draw(x, s) { // coins carried along each stream
-      const sm = (t) => t * t * (3 - 2 * t);
-      for (let i = 0; i < 30; i++) {
-        const [a0, h, e0, e1] = this.bands[i % 6], t = (s.now * .035 + i * .137) % 1, u = lerp(.08, .9, t), q = sm(clamp(((u - this.x0) / (this.x1 - this.x0) - .18) / .64)), w = Math.sin(i * 7.3) * .3;
-        const v = lerp(a0 + (e0 - a0) * q, a0 + h + (e1 - a0 - h) * q, .5 + w * .6), [px, py] = s.at(u, v), r = s.k * .007;
-        x.globalAlpha = clamp(Math.sin(Math.PI * t) * 3); x.fillStyle = 'rgba(30,25,20,.35)'; x.beginPath(); x.ellipse(px + r * .2, py + r * .35, r, r, 0, 0, TAU); x.fill();
-        x.fillStyle = '#f2c14e'; x.beginPath(); x.ellipse(px, py, r, r, 0, 0, TAU); x.fill(); x.fillStyle = '#fff1bf'; x.beginPath(); x.ellipse(px - r * .25, py - r * .3, r * .4, r * .35, 0, 0, TAU); x.fill();
-      }
-      x.globalAlpha = 1;
+    a: 'money', flow: 0, speed: .05, focus: [.4, .62], zoom: [1, 1.14],
+    draw(x, s) { // light catching the coins as they pour out of the purse and down the stream
+      x.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 70; i++) { const u = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1, v = .62 + ((Math.sin(i * 78.233) * 12543.1 % 1 + 1) % 1) * .36, t = s.now * (.7 + (i % 5) * .17) + i * 2.3; light(x, '255,246,200', ...s.at(u, v), s.k * .006, Math.max(0, Math.sin(t)) ** 8); }
+      x.globalCompositeOperation = 'source-over';
     },
   },
   carbon: {
