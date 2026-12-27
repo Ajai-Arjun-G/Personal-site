@@ -581,9 +581,18 @@ function goTo(n,o={}){
 function setCur(n){ cur=n; MAIN.forEach(m=>m.el&&m.el.classList.toggle('on',m===n)); mapUpdate(); setTimeout(chips,50); }
 function bump(dx,dy){ if(tw) return; const from={x:cam.x,y:cam.y,z:cam.z}; tw={t0:performance.now(),dur:480,from,to:{...from},bump:[dx*34,dy*34],dolly:0}; }
 function sizeLabel(n){ const l=n.el&&n.el.querySelector('.label'); if(l) l.style.transform=`translateX(-50%) scale(${plateScale(fitZ(n)).toFixed(3)})`; }
-function applyCam(){
-  const s=cam.z, tx=vw/2-cam.x*s, ty=vh/2-cam.y*s;
-  world.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)}) rotateX(${tiltX.toFixed(3)}deg) rotateY(${tiltY.toFixed(3)}deg)`;
+// While you stand at a painting the view sways a little, like a person looking: a slow lean in and out,
+// a little side to side, a little up and down. It fades in once the camera settles and out when it moves.
+let sway=0;
+function swayAt(now){
+  const t=now/1000, wave=(a,b,c)=>Math.sin(t*a)*.6+Math.sin(t*b+1.7)*.3+Math.sin(t*c+4.1)*.1;
+  return {x:wave(.31,.53,1.1)*9*sway, y:wave(.23,.47,.9)*6*sway, z:1+wave(.17,.29,.61)*.012*sway, rx:wave(.19,.41,.83)*.5*sway, ry:wave(.27,.37,.71)*.6*sway};
+}
+function applyCam(now=performance.now()){
+  const still=!tw&&!entering&&!document.body.classList.contains('arriving')&&!stage.classList.contains('dragging')&&!reduced();
+  sway+=((still?1:0)-sway)*(still?.012:.12); const w=swayAt(now);
+  const s=cam.z*w.z, tx=vw/2-cam.x*s+w.x, ty=vh/2-cam.y*s+w.y;
+  world.style.transform=`translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)}) rotateX(${(tiltX+w.rx).toFixed(3)}deg) rotateY(${(tiltY+w.ry).toFixed(3)}deg)`;
 }
 function loop(now){
   const dt=Math.max(1,now-lastT); lastT=now;
@@ -593,7 +602,7 @@ function loop(now){
     if(p>=1){ if(!tw.bump){cam.x=tw.to.x;cam.y=tw.to.y;cam.z=tw.to.z;} const a=tw.after; tw=null; a&&a(); } }
   const vx=(cam.x-lastCam.x)/dt*cam.z, vy=(cam.y-lastCam.y)/dt*cam.z; lastCam.x=cam.x; lastCam.y=cam.y;
   const ty=clamp(-vx*1.6,-3.2,3.2), tx=clamp(vy*1.1,-2.2,2.2); tiltY+=(ty-tiltY)*.08; tiltX+=(tx-tiltX)*.08;
-  applyCam(); glareUpdate();
+  applyCam(now); glareUpdate();
   requestAnimationFrame(loop);
 }
 function glareUpdate(){
