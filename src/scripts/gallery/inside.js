@@ -1,5 +1,5 @@
 // Going into a painting. A painted picture fills the screen and its brush strokes start to move (WebGL);
-// a second canvas on top adds what lives in it: shooting stars, a turning wheel, rain, dust in a projector beam.
+// a second canvas on top adds what lives in it: shooting stars, sunlight on water, rain, dust in a projector beam.
 // The words are ordinary HTML in InsidePainting.astro. The gallery calls openInside() and closeInside().
 
 const $ = (s) => document.querySelector(s);
@@ -112,23 +112,14 @@ const WORLDS = {
     },
   },
   wonderla: {
-    a: 'park', b: 'park-night', flow: .05, speed: .05, focus: [.52, .45], zoom: [1, 1.12], sprites: ['wheel', 'legs', 'cabin'], night: [1.6, 3.1],
+    a: 'park-day', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12], sprites: ['balloon'],
+    // sunlight glinting on the pools, and a couple of balloons drifting over the park
+    glints: [[.12, .6], [.2, .62], [.1, .73], [.28, .62], [.45, .66], [.56, .75], [.62, .83], [.75, .85], [.34, .84], [.7, .72], [.5, .9]],
     draw(x, s) {
-      const [wheel, legs, cabin] = s.sprites; if (!wheel) return; const [cx, cy] = s.at(.53, .34), R = s.k * .172, N = 14, a0 = s.now * .1, nt = s.night;
-      const lh = R * 1.95, lw = lh * legs.width / legs.height; x.filter = nt > .02 ? `brightness(${1 - nt * .42})` : 'none';
-      x.drawImage(legs, cx - lw / 2, cy - R * .02, lw, lh); x.save(); x.translate(cx, cy); x.rotate(a0); x.drawImage(wheel, -R * 1.07, -R * 1.07, R * 2.14, R * 2.14); x.restore();
-      const cw = R * .27, ch = cw * cabin.height / cabin.width;
-      for (let i = 0; i < N; i++) { const a = a0 + i / N * TAU, px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R, sw = Math.sin(s.now * 1.3 + i) * .05; x.save(); x.translate(px, py); x.rotate(sw); x.drawImage(cabin, -cw / 2, -ch * .06, cw, ch); x.restore(); }
-      x.filter = 'none';
-      if (nt > .02) {
-        x.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < N; i++) { const a = a0 + i / N * TAU; light(x, '255,190,90', cx + Math.cos(a) * R, cy + Math.sin(a) * R + ch * .5, cw * 1.1, .62 * nt); }
-        for (let i = 0; i < 56; i++) { const a = a0 + i / 56 * TAU; light(x, i % 2 ? '255,214,150' : '200,190,255', cx + Math.cos(a) * R, cy + Math.sin(a) * R, R * .04, nt * (.55 + .45 * Math.sin(s.now * 4 - i * .7))); }
-        if (s.now > nextBurst && nt > .6 && !s.still) { nextBurst = s.now + rand(.9, 2); const bx = rand(.08, .92) * s.w, by = rand(.08, .34) * s.h, c = ['255,190,90', '200,170,255', '255,140,150', '150,220,255'][Math.random() * 4 | 0]; for (let i = 0; i < 46; i++) { const a = i / 46 * TAU + rand(-.05, .05), v = rand(.55, 1) * s.h * .24; sparks.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c }); } }
-        x.globalCompositeOperation = 'source-over';
-      }
-      front(x, s, .43, .515);                                             // the tents stand in front of the wheel
-      sparks = sparks.filter((q) => (q.t += s.dt) < 1.7); for (const q of sparks) { const e = 1 - Math.exp(-q.t * 2.6); light(x, q.c, q.x + q.vx * e * .55, q.y + q.vy * e * .55 + q.t * q.t * 26, 7, (1 - q.t / 1.7) * nt); }
+      const [bal] = s.sprites; x.globalCompositeOperation = 'lighter';
+      this.glints.forEach(([u, v], i) => { for (let k = 0; k < 3; k++) { const t = s.now * (.6 + k * .23) + i * 1.7 + k * 2.1, [px, py] = s.at(u + Math.sin(i * 3.1 + k) * .025, v + Math.cos(i * 1.3 + k) * .012); light(x, '255,252,235', px, py, s.k * .006, Math.max(0, Math.sin(t)) ** 6 * .9); } });
+      x.globalCompositeOperation = 'source-over';
+      if (bal) for (const [u, v, k, sp] of [[.18, .9, .045, .01], [.8, .5, .035, .007]]) { const y = (((v - s.now * sp) % 1.3) + 1.3) % 1.3 - .15, w = s.k * k; x.drawImage(bal, ...s.at(u + Math.sin(s.now * .3 + v * 9) * .01, y), w, w * bal.height / bal.width); }
     },
   },
   township: {
@@ -159,9 +150,18 @@ const WORLDS = {
     },
   },
   money: {
-    a: 'river', flow: .075, speed: .11, focus: [.55, .5], zoom: [1, 1.22], paths: [[[.12, -.02], [.17, .1], [.28, .19], [.42, .24], [.55, .27], [.645, .3], [.665, .38], [.6, .47], [.47, .5], [.3, .53], [.14, .59], [-.03, .67]], [[.12, -.02], [.17, .1], [.28, .19], [.42, .24], [.55, .27], [.645, .3], [.665, .38], [.6, .46], [.48, .52], [.58, .61], [.72, .7], [.86, .8], [1.03, .88]]],
-    draw(x, s) { // coins carried down the river
-      for (let i = 0; i < 22; i++) { const P = this.paths[i % 2], t = ((s.now * .02 + i / 22) % 1) * (P.length - 1), k = Math.floor(t), f = t - k, [u, v] = [lerp(P[k][0], P[k + 1][0], f), lerp(P[k][1], P[k + 1][1], f)], [px, py] = s.at(u + Math.sin(i * 7.3) * .012, v + Math.cos(i * 5.1) * .01), r = s.k * lerp(.004, .009, v), e = Math.sin(Math.PI * t / (P.length - 1)); x.globalAlpha = clamp(e * 3); x.fillStyle = 'rgba(40,60,70,.5)'; x.beginPath(); x.ellipse(px, py + r * .5, r * 1.1, r * .55, 0, 0, TAU); x.fill(); x.fillStyle = '#e9b23c'; x.beginPath(); x.ellipse(px, py, r, r * .62, 0, 0, TAU); x.fill(); x.fillStyle = '#ffe39a'; x.beginPath(); x.ellipse(px - r * .2, py - r * .15, r * .5, r * .26, 0, 0, TAU); x.fill(); x.globalAlpha = 1; light(x, '255,244,200', px - r * .3, py - r * .2, r * 2.2, clamp(e * 3) * Math.max(0, Math.sin(s.now * 2 + i * 1.7)) ** 6); }
+    a: 'money', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
+    // the same bands as public/gallery/money.webp: [top at the start, height, top at the end, bottom at the end], as parts of the height
+    x0: .17, x1: .86, bands: [[.2, .156, .05, .1904], [.356, .12, .23, .338], [.476, .102, .395, .4868], [.578, .084, .54, .6156], [.662, .072, .675, .7398], [.734, .066, .8, .8594]],
+    draw(x, s) { // coins carried along each stream
+      const sm = (t) => t * t * (3 - 2 * t);
+      for (let i = 0; i < 30; i++) {
+        const [a0, h, e0, e1] = this.bands[i % 6], t = (s.now * .035 + i * .137) % 1, u = lerp(.08, .9, t), q = sm(clamp(((u - this.x0) / (this.x1 - this.x0) - .18) / .64)), w = Math.sin(i * 7.3) * .3;
+        const v = lerp(a0 + (e0 - a0) * q, a0 + h + (e1 - a0 - h) * q, .5 + w * .6), [px, py] = s.at(u, v), r = s.k * .007;
+        x.globalAlpha = clamp(Math.sin(Math.PI * t) * 3); x.fillStyle = 'rgba(30,25,20,.35)'; x.beginPath(); x.ellipse(px + r * .2, py + r * .35, r, r, 0, 0, TAU); x.fill();
+        x.fillStyle = '#f2c14e'; x.beginPath(); x.ellipse(px, py, r, r, 0, 0, TAU); x.fill(); x.fillStyle = '#fff1bf'; x.beginPath(); x.ellipse(px - r * .25, py - r * .3, r * .4, r * .35, 0, 0, TAU); x.fill();
+      }
+      x.globalAlpha = 1;
     },
   },
   carbon: {

@@ -450,52 +450,53 @@ function drawFrame(n,ctx,pad){
 /* ============ the wall: nodes, story, geometry ============ */
 // Not every painting is hung the same way, as on a real wall:
 //   canvas: a bare stretched canvas, no frame;  flush: a frame with the picture right up to it;  mat: a frame with a mat around the picture.
+// A project's painting is the very picture you step into, so going inside carries it through unchanged.
 // Each picture keeps its own proportions (ar = width / height) and is never cropped; every frame is cut to fit it.
 const NODES=[
  {id:'name',   x:0,    y:0,    mount:'mat',   pw:528,ar:528/368,fin:'walnut',bw:62,mat:34, brass:true,
   title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Click a painting to go inside it.'},
- {id:'wonderla',x:1300,y:560,  mount:'flush', pw:560,ar:1,   fin:'oak',   bw:40, live:true,
-  href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'The park at dusk', blurb:'An office trip to Wonderla Chennai, and every ride I went on.'},
+ {id:'wonderla',x:1300,y:560,  mount:'mat',   pw:600,ar:1.6, fin:'oak',   bw:34,mat:44, art:'in/park-day', live:true,
+  href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'The park in the morning', blurb:'An office trip to Wonderla Chennai, and every ride I went on.'},
  {id:'township',x:60,  y:1560, mount:'canvas',pw:760,ar:1216/776, live:true,
   href:'/projects/township', site:'https://township-five.vercel.app/', title:'Township', med:'The street, with clouds', blurb:'A little town that runs on your to-do list.'},
- {id:'your-sky',x:-1300,y:1480,mount:'mat',   pw:400,ar:832/1216,fin:'ebony', bw:40,mat:56, live:true,
+ {id:'your-sky',x:-1300,y:1480,mount:'mat',   pw:560,ar:1.6,fin:'ebony', bw:40,mat:56, art:'in/sky', live:true,
   href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'A galaxy', blurb:'The people in your life, as stars. Stay in touch and they shine.'},
- {id:'cinema', x:-1560,y:2960, mount:'flush', pw:740,ar:1216/776,fin:'black', bw:26,
+ {id:'cinema', x:-1560,y:2960, mount:'flush', pw:740,ar:1.6,fin:'black', bw:26, art:'in/cinema',
   title:'Cinema hall of fame', med:'The last row', blurb:'For old films and the people in them. Not built yet.'},
- {id:'money',  x:-160, y:2900, mount:'canvas',pw:720,ar:1200/860,
+ {id:'money',  x:-160, y:2900, mount:'canvas',pw:720,ar:1.6,
   title:'Where the money went', med:'One river in, many streams out', blurb:'Every rupee, and where it flowed. Not built yet.'},
- {id:'carbon', x:1240, y:2560, mount:'flush', pw:420,ar:832/1216,fin:'walnut',bw:46,
+ {id:'carbon', x:1240, y:2560, mount:'flush', pw:620,ar:1.6,fin:'walnut',bw:46, art:'in/rain',
   title:'Carbon footprint', med:'The bus in the rain', blurb:'Trips and appliances, counted in CO₂. Not built yet.'},
- {id:'blog',   x:1560, y:-560, mount:'mat',   pw:360,ar:832/1152,fin:'white', bw:30,mat:60,
+ {id:'blog',   x:1560, y:-560, mount:'mat',   pw:480,ar:1.6,fin:'white', bw:30,mat:60, art:'in/desk-day',
   href:'/blog', title:'Blog', med:'Desk by the window', blurb:'Notes on what I am building and learning.'},
- {id:'me',     x:-1360,y:20,   mount:'flush', pw:400,ar:832/1216,fin:'oak',   bw:40,
+ {id:'me',     x:-1360,y:20,   mount:'flush', pw:560,ar:1.6,fin:'oak',   bw:40, art:'in/desk-night',
   href:'/me', title:'Me', med:'The desk at midnight', blurb:'Creative at heart, curious about tech.'},
 ];
 const STORY=NODES.map(n=>n.id); // the order Back and Next follow, round and round
 const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
 // small unlabelled pieces in loose clusters (placed so that no name plate ever covers one); m- pictures are the modern ones
-const FILL=[
- [610,210,'flush',150,'sage','s-balloon'],
- [-620,1190,'canvas',150,'','s-taurus'],
+const FILL=[ // [x, y, mount, picture width, frame, picture, width/height, shape]; round, oval and octagon frames hold only pictures painted for them
+ [610,210,'flush',150,'sage','p-cat'],
+ [-620,1190,'canvas',150,'','p-pear'],
  [-570,-150,'mat',120,'oak','m-shapes'],
  [1070,-470,'flush',170,'black','s-cherries'],
  [-990,3020,'canvas',170,'','m-cutout'],
- [540,2810,'mat',120,'white','s-leo'],
- [1990,-660,'flush',150,'walnut','s-coaster'],
+ [540,2810,'flush',140,'oak','p-dog',448/576,'oval'],
+ [1990,-660,'flush',160,'white','p-teacup',1,'octa'],
  [-900,2580,'canvas',150,'','s-lemons'],
- [1890,300,'mat',140,'gilt','s-kite'],
- [-930,-190,'flush',150,'black','s-projector'],
- [820,2060,'canvas',150,'','s-cygnus'],
- [1870,2340,'flush',170,'ebony','s-train'],
- [-590,1520,'mat',130,'white','s-pool'],
- [-690,2580,'flush',140,'black','s-scorpius'],
+ [1890,300,'flush',170,'black','p-fish',1,'round'],
+ [-930,-190,'flush',140,'gilt','p-lady',448/576,'oval'],
+ [820,2060,'mat',130,'black','p-kingfisher',448/576],
+ [1870,2340,'flush',150,'ebony','p-sunflower',448/576],
+ [-590,1520,'flush',170,'sage','p-parrot',1,'round'],
+ [-690,2580,'mat',130,'black','p-owl'],
  [1060,-960,'canvas',150,'','m-field',420/546],
- [-1890,50,'mat',130,'walnut','s-beach'],
+ [-1890,50,'mat',150,'white','p-bluebird',576/448],
 ];
-FILL.forEach(([x,y,mount,pw,fin,art,ar=1],i)=>{ NODES.push({id:'f'+i,x,y,mount,pw,ar,fin,bw:Math.round(pw*(fin==='black'?.07:.1)),mat:Math.round(pw*.2),art,filler:true}); });
+FILL.forEach(([x,y,mount,pw,fin,art,ar=1,shape='rect'],i)=>{ NODES.push({id:'f'+i,x,y,mount,pw,ar,shape,fin,bw:Math.round(pw*(fin==='black'?.07:.1)),mat:Math.round(pw*.2),art,filler:true}); });
 for(const n of NODES){ // size each frame around its picture
   if(n.mount==='canvas'){ n.bw=0; n.mat=0; } else if(n.mount==='flush') n.mat=0;
-  n.shape='rect'; n.ph=Math.round(n.pw/n.ar); n.W=n.pw+2*(n.bw+n.mat); n.H=n.ph+2*(n.bw+n.mat);
+  n.shape??='rect'; n.ph=Math.round(n.pw/n.ar); n.W=n.pw+2*(n.bw+n.mat); n.H=n.ph+2*(n.bw+n.mat);
 }
 const MAIN=NODES.filter(n=>!n.filler);
 
