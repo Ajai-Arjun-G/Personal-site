@@ -137,16 +137,26 @@ const WORLDS = {
     },
   },
   cinema: {
-    a: 'cinema', flow: 0, speed: .05, focus: [.5, .42], zoom: [1, 1.08], aside: true, screen: [.341, .406, .292, .195],
-    draw(x, s) { // an old countdown leader on the screen, and dust in the projector's beam
-      const [u, v, w, h] = this.screen, [x0, y0] = s.at(u, v), [x1, y1] = s.at(u + w, v + h), W = x1 - x0, H = y1 - y0, cx = x0 + W / 2, cy = y0 + H / 2, f = .9 + .1 * Math.sin(s.now * 31) * Math.sin(s.now * 17), n = 8 - Math.floor(s.now % 7), a = (s.now % 1) * TAU;
-      x.save(); x.beginPath(); x.rect(x0, y0, W, H); x.clip(); x.globalAlpha = .93; x.fillStyle = `rgb(${236 * f | 0},${220 * f | 0},${184 * f | 0})`; x.fillRect(x0, y0, W, H);
-      x.fillStyle = 'rgba(70,56,44,.34)'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, W, -Math.PI / 2, a - Math.PI / 2); x.closePath(); x.fill();
-      x.strokeStyle = '#33291f'; x.lineWidth = Math.max(1, H * .012); for (const r of [.4, .34]) { x.beginPath(); x.arc(cx, cy, H * r, 0, TAU); x.stroke(); } x.beginPath(); x.moveTo(x0, cy); x.lineTo(x1, cy); x.moveTo(cx, y0); x.lineTo(cx, y1); x.stroke();
-      x.fillStyle = '#2a211a'; x.font = `700 ${H * .5}px Geist,system-ui`; x.textAlign = 'center'; x.fillText(String(n), cx + Math.sin(s.now * 23) * .8, cy + H * .18);
-      if (Math.random() < .3) { x.fillRect(x0 + Math.random() * W, y0, 1, H); } x.restore();
-      x.globalCompositeOperation = 'lighter'; const g = x.createLinearGradient(0, y1, 0, -s.h * .1); g.addColorStop(0, `rgba(255,232,180,${.17 * f})`); g.addColorStop(1, 'rgba(255,232,180,.03)'); x.fillStyle = g; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y0); x.lineTo(s.w * .5 + 24, -s.h * .12); x.lineTo(s.w * .5 - 24, -s.h * .12); x.fill(); light(x, '255,226,160', cx, cy, W * 1.25, .3 * f);
-      dust(x, s, '255,236,200', .6); x.globalCompositeOperation = 'source-over';
+    a: 'cinema', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.1], aside: true,
+    draw(x, s) { // the flicker of a film on their faces, and dust in its light
+      const f = .5 + .5 * Math.sin(s.now * 23) * Math.sin(s.now * 7.1);
+      x.globalCompositeOperation = 'lighter'; light(x, '255,226,170', ...s.at(.5, .35), s.k * .45, .07 + .05 * f); dust(x, s, '255,236,200', .45); x.globalCompositeOperation = 'source-over';
+    },
+  },
+  sauce: {
+    a: 'sauce', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
+    draw(x, s) { // the halftone dots drift, and now and then a drop falls from the tear
+      x.globalCompositeOperation = 'lighter'; dust(x, s, '255,236,150', .35); x.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 3; i++) { const t = (s.now * .35 + i / 3) % 1, [px, py] = s.at(.33, .3 + t * .7), r = s.k * .009; x.globalAlpha = Math.sin(Math.PI * t); x.fillStyle = '#c8302a'; x.beginPath(); x.ellipse(px, py, r * .8, r * (1 + t * .6), 0, 0, TAU); x.fill(); }
+      x.globalAlpha = 1;
+    },
+  },
+  music: {
+    a: 'music', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
+    draw(x, s) { // notes rising from the headphones
+      x.textAlign = 'center'; x.fillStyle = '#16302c';
+      for (let i = 0; i < 14; i++) { const t = (s.now * .08 + i / 14) % 1, u = .5 + Math.sin(i * 2.7) * .28 + Math.sin(s.now * .6 + i) * .015, [px, py] = s.at(u, .85 - t * .8); x.globalAlpha = Math.sin(Math.PI * t) * .85; x.font = `${Math.round(s.k * (.022 + (i % 3) * .008))}px Geist,system-ui`; x.fillText(i % 2 ? '♪' : '♫', px, py); }
+      x.globalAlpha = 1;
     },
   },
   money: {
@@ -177,13 +187,6 @@ const WORLDS = {
     },
   },
 };
-const strip = document.createElement('canvas');
-function front(x, s, v0, v1) { // draws the lower part of the painting again, over whatever stands behind it, with a soft upper edge
-  const c = strip, y = c.getContext('2d'), k = .75; if (c.width !== Math.round(s.w * k) || c.height !== Math.round(s.h * k)) { c.width = Math.round(s.w * k); c.height = Math.round(s.h * k); }
-  const [x0, y0] = s.at(0, 0), [x1, y1] = s.at(1, 1), ya = s.at(0, v0)[1], yb = s.at(0, v1)[1]; y.setTransform(k, 0, 0, k, 0, 0); y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, s.w, s.h);
-  y.drawImage(s.a, x0, y0, x1 - x0, y1 - y0); if (s.b && s.night > .01) { y.globalAlpha = s.night; y.drawImage(s.b, x0, y0, x1 - x0, y1 - y0); y.globalAlpha = 1; }
-  y.globalCompositeOperation = 'destination-in'; const g = y.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); y.fillStyle = g; y.fillRect(0, 0, s.w, s.h); x.drawImage(c, 0, 0, s.w, s.h);
-}
 function dust(x, s, col, a) { motes ??= Array.from({ length: 90 }, () => ({ u: Math.random(), v: Math.random(), s: rand(1.4, 4), t: rand(0, TAU) })); for (const q of motes) light(x, col, ((q.u + s.now * .006 * q.s + Math.sin(s.now * .3 + q.t) * .01) % 1) * s.w, (((q.v - s.now * .008 * q.s) % 1) + 1) % 1 * s.h, q.s * 1.7, a * (.5 + .5 * Math.sin(s.now * .8 + q.t))); }
 function steam(x, s, [u, v]) { for (let i = 0; i < 16; i++) { const t = (s.now * .16 + i / 16) % 1, [px, py] = s.at(u + Math.sin(t * 7 + i + s.now * .4) * .008 * (1 + t * 2), v - t * .2); light(x, '255,250,240', px, py, s.k * (.012 + t * .032), Math.sin(Math.PI * t) * .13); } }
 

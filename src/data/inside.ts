@@ -62,6 +62,22 @@ export const inside: Inside[] = [
     end: 'Take the bus in the meantime.',
   },
   {
+    id: 'sauce', name: 'Sauce packet', line: 'Torn at the corner.',
+    parts: [
+      { k: 'The idea', h: 'A side project', p: 'A small project about a sauce packet. The details are on their way.' },
+      { k: 'Where it stands', h: 'Coming soon', p: 'This one is still being worked out.' },
+    ],
+    end: 'Mind the drips.',
+  },
+  {
+    id: 'music', name: 'Music dashboard', line: 'What I listen to, laid out.',
+    parts: [
+      { k: 'The idea', h: 'A dashboard for my music', p: 'A dashboard built on Spotify that shows what I listen to: the artists, the songs on repeat, and how it all changes over time.' },
+      { k: 'Where it stands', h: 'Coming soon', p: 'This one is not built yet.' },
+    ],
+    end: 'Headphones on.',
+  },
+  {
     id: 'blog', name: 'Blog', line: 'Notes on what I am building and learning.', enter: { href: '/blog', label: 'Open the blog' },
     parts: [{ k: 'What is here', h: 'An open notebook', p: 'Things I am building, things I am learning, and whatever else ends up on the page.' }],
     end: 'Pull up a chair.',
