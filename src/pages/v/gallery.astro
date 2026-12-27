@@ -374,14 +374,14 @@ function plasterTile(){
   return c;
 }
 const GS={
- grain:{wall:'#f4f0e6',ui:'#1f2a4a',sh:['rgba(60,50,40,.30)','rgba(60,50,40,.34)'],mat:'#f6f1e4',fin:{walnut:['#3a2a22','#6b4a3a',{ring:.05,streak:.3}],oak:['#c9803f','#e8a964',{ring:.05,streak:.3}],ebony:['#1f2a4a','#3a4a78',{ring:.04,streak:.25}],gilt:['#6f5a35','#a88f5e',{ring:.05,streak:.3}],sage:['#33463d','#5b7264',{ring:.05,streak:.3}],white:['#dcd6c6','#faf6ea',{ring:.04,streak:.3}]}},
+ grain:{wall:'#f4f0e6',ui:'#1f2a4a',sh:['rgba(60,50,40,.30)','rgba(60,50,40,.34)'],mat:'#f6f1e4',fin:{walnut:['#3a2a22','#6b4a3a',{ring:.05,streak:.3}],oak:['#c9803f','#e8a964',{ring:.05,streak:.3}],ebony:['#1f2a4a','#3a4a78',{ring:.04,streak:.25}],gilt:['#6f5a35','#a88f5e',{ring:.05,streak:.3}],sage:['#33463d','#5b7264',{ring:.05,streak:.3}],black:['#121212','#2a2826',{ring:.02,streak:.15}],white:['#dcd6c6','#faf6ea',{ring:.04,streak:.3}]}},
  water:{wall:'#f3f6fb',ui:'#5a4f73',sh:['rgba(90,79,115,.22)','rgba(90,79,115,.26)'],mat:'#fffdfb',fin:{walnut:['#a98fc9','#cdb8e8',{ring:.04,streak:.2}],oak:['#f0a99a','#f8cfc3',{ring:.04,streak:.2}],ebony:['#7f93c4','#aab9de',{ring:.04,streak:.2}],gilt:['#e8c77a','#f7e3ad',{ring:.04,streak:.2}],white:['#ece6f2','#fffcff',{ring:.03,streak:.2}]}},
  riso:{wall:'#cfdcee',ui:'#181a22',sh:['rgba(24,26,34,.34)','rgba(24,26,34,.4)'],mat:'#f1ede2',fin:{walnut:['#2f5fa5','#3d72c0',{ring:.02,streak:.1}],oak:['#e84f30','#f26e50',{ring:.02,streak:.1}],ebony:['#181a22','#2c2f3c',{ring:.02,streak:.1}],gilt:['#f3c32c','#f8da6a',{ring:.02,streak:.1}],white:['#e9e4d6','#faf7ee',{ring:.02,streak:.1}]}},
  clay:{wall:'#d8ecf5',ui:'#3a2a3b',sh:['rgba(80,60,110,.26)','rgba(80,60,110,.3)'],mat:'#fbf1e0',fin:{walnut:['#8a6fc4','#b9a3ea',{ring:.03,streak:.12}],oak:['#e07a3a','#f7ae78',{ring:.03,streak:.12}],ebony:['#5d5170','#8d81a4',{ring:.03,streak:.12}],gilt:['#e8b83e','#fbe08a',{ring:.03,streak:.12}],white:['#eadfca','#fffaf0',{ring:.03,streak:.12}]}},
 }[AJ.styleId];
 document.documentElement.style.setProperty('--wall',GS.wall); document.documentElement.style.setProperty('--ui',GS.ui);
 const SHC=GS.sh;
-const FIN=GS.fin;
+const FIN=GS.fin; FIN.black??=['#16161a','#2c2c33',{ring:.02,streak:.12}]; FIN.sage??=FIN.walnut;
 const woodTex={};
 function getWood(name){ if(!woodTex[name]){ const f=FIN[name]; woodTex[name]=woodTexture(f[0],f[1],f[2]); } return woodTex[name]; }
 const BASE={};
@@ -404,6 +404,7 @@ const PROFILE={
   gilt:  [[.04,0,'edge'],[.12,1,'flat'],[.10,0,'flat'],[.14,1,'bead'],[.16,-1,'flat'],[.18,.4,'flat'],[.14,-.8,'flat'],[.08,.8,'flat'],[.04,0,'edge']],
   sage:  [[.05,0,'edge'],[.14,1,'flat'],[.30,.1,'flat'],[.12,-1,'flat'],[.20,.7,'flat'],[.11,-.4,'flat'],[.08,0,'edge']],
   white: [[.04,0,'edge'],[.20,1,'flat'],[.32,.1,'flat'],[.20,-1,'flat'],[.16,.5,'flat'],[.08,0,'edge']],
+  black: [[.06,0,'edge'],[.30,1,'flat'],[.46,.08,'flat'],[.12,-1,'flat'],[.06,0,'edge']],
 };
 const SIDE={top:.9,left:.62,right:-.55,bottom:-.9};
 function drawFrame(n,ctx,pad){
@@ -414,6 +415,7 @@ function drawFrame(n,ctx,pad){
   ctx.save(); ctx.fillStyle='#000';
   ctx.shadowColor=SHC[0]; ctx.shadowBlur=46; ctx.shadowOffsetX=10; ctx.shadowOffsetY=30; ctx.fill(pathOf(outer));
   ctx.shadowColor=SHC[1]; ctx.shadowBlur=7; ctx.shadowOffsetX=2; ctx.shadowOffsetY=6; ctx.fill(pathOf(outer)); ctx.restore();
+  if(!bw){ ctx.restore(); return; } // a bare canvas: its shadow, and no frame
   const tex=getWood(fin), pat=ctx.createPattern(tex,'repeat'), patV=ctx.createPattern(tex,'repeat');
   patV.setTransform(new DOMMatrix().rotate(90)); const sc=bw/62; pat.setTransform(new DOMMatrix().scale(Math.max(.7,sc))); patV.setTransform(new DOMMatrix().rotate(90).scale(Math.max(.7,sc)));
   let cum=0; const bounds=[0]; prof.forEach(b=>{cum+=b[0]; bounds.push(cum);});
@@ -446,49 +448,55 @@ function drawFrame(n,ctx,pad){
 }
 
 /* ============ the wall: nodes, story, geometry ============ */
+// Not every painting is hung the same way, as on a real wall:
+//   canvas: a bare stretched canvas, no frame;  flush: a frame with the picture right up to it;  mat: a frame with a mat around the picture.
+// Each picture keeps its own proportions (ar = width / height) and is never cropped; every frame is cut to fit it.
 const NODES=[
- {id:'name',   x:0,    y:0,    shape:'rect',  W:720,H:560,fin:'walnut',bw:62,mat:34, brass:true,
+ {id:'name',   x:0,    y:0,    mount:'mat',   pw:528,ar:528/368,fin:'walnut',bw:62,mat:34, brass:true,
   title:'Ajai Arjun', med:'Designer and builder of things', blurb:'Welcome. Click a painting to go inside it.'},
- {id:'wonderla',x:1300,y:560,  shape:'round', W:640,H:640,fin:'oak',   bw:58,mat:26, live:true,
+ {id:'wonderla',x:1300,y:560,  mount:'flush', pw:560,ar:1,   fin:'oak',   bw:40, live:true,
   href:'/projects/wonderla', site:'https://wonderla-trip.vercel.app/', title:'Wonderla', med:'The park at dusk', blurb:'An office trip to Wonderla Chennai, and every ride I went on.'},
- {id:'township',x:60,  y:1560, shape:'rect',  W:780,H:560,fin:'walnut',bw:58,mat:28, live:true,
+ {id:'township',x:60,  y:1560, mount:'canvas',pw:760,ar:1216/776, live:true,
   href:'/projects/township', site:'https://township-five.vercel.app/', title:'Township', med:'The street, with clouds', blurb:'A little town that runs on your to-do list.'},
- {id:'your-sky',x:-1300,y:1480,shape:'arch',  W:560,H:780,fin:'ebony', bw:56,mat:26, live:true,
+ {id:'your-sky',x:-1300,y:1480,mount:'mat',   pw:400,ar:832/1216,fin:'ebony', bw:40,mat:56, live:true,
   href:'/projects/your-sky', site:'https://your-sky.vercel.app', title:'Your sky', med:'A galaxy', blurb:'The people in your life, as stars. Stay in touch and they shine.'},
- {id:'cinema', x:-1560,y:2960, shape:'rect',  W:780,H:560,fin:'ebony', bw:54,mat:30,
+ {id:'cinema', x:-1560,y:2960, mount:'flush', pw:740,ar:1216/776,fin:'black', bw:26,
   title:'Cinema hall of fame', med:'The last row', blurb:'For old films and the people in them. Not built yet.'},
- {id:'money',  x:-160, y:2900, shape:'oval',  W:700,H:540,fin:'sage',  bw:60,mat:30,
+ {id:'money',  x:-160, y:2900, mount:'canvas',pw:720,ar:1200/860,
   title:'Where the money went', med:'One river in, many streams out', blurb:'Every rupee, and where it flowed. Not built yet.'},
- {id:'carbon', x:1240, y:2560, shape:'arch',  W:520,H:700,fin:'walnut',bw:56,mat:28,
+ {id:'carbon', x:1240, y:2560, mount:'flush', pw:420,ar:832/1216,fin:'walnut',bw:46,
   title:'Carbon footprint', med:'The bus in the rain', blurb:'Trips and appliances, counted in CO₂. Not built yet.'},
- {id:'blog',   x:1560, y:-560, shape:'rect',  W:520,H:660,fin:'white', bw:50,mat:30,
+ {id:'blog',   x:1560, y:-560, mount:'mat',   pw:360,ar:832/1152,fin:'white', bw:30,mat:60,
   href:'/blog', title:'Blog', med:'Desk by the window', blurb:'Notes on what I am building and learning.'},
- {id:'me',     x:-1360,y:20,   shape:'oval',  W:470,H:640,fin:'oak',   bw:52,mat:28,
+ {id:'me',     x:-1360,y:20,   mount:'flush', pw:400,ar:832/1216,fin:'oak',   bw:40,
   href:'/me', title:'Me', med:'The desk at midnight', blurb:'Creative at heart, curious about tech.'},
 ];
 const STORY=NODES.map(n=>n.id); // the order Back and Next follow, round and round
 const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
-// small unlabelled frames in the same woods, hung in loose clusters
-// (placed so that no name plate ever covers one)
+// small unlabelled pieces in loose clusters (placed so that no name plate ever covers one); m- pictures are the modern ones
 const FILL=[
- [610,210,'round',190,190,'sage','s-balloon'],
- [-620,1190,'rect',150,200,'walnut','s-taurus'],
- [-570,-150,'oval',150,200,'oak','s-splash'],
- [1070,-470,'rect',210,160,'ebony','s-cherries'],
- [-990,3020,'octa',180,180,'white','s-phonebox'],
- [540,2810,'rect',150,190,'oak','s-leo'],
- [1990,-660,'round',170,170,'walnut','s-coaster'],
- [-900,2580,'oval',160,210,'walnut','s-lemons'],
- [1890,300,'round',190,190,'gilt','s-kite'],
- [-930,-190,'rect',150,200,'walnut','s-projector'],
- [820,2060,'oval',150,200,'oak','s-cygnus'],
- [1870,2340,'rect',210,160,'ebony','s-train'],
- [-590,1520,'octa',180,180,'white','s-pool'],
- [-690,2580,'rect',150,190,'gilt','s-scorpius'],
- [1060,-960,'round',170,170,'walnut','s-burger'],
- [-1890,50,'oval',160,210,'ebony','s-beach'],
+ [610,210,'flush',150,'sage','s-balloon'],
+ [-620,1190,'canvas',150,'','s-taurus'],
+ [-570,-150,'mat',120,'oak','m-shapes'],
+ [1070,-470,'flush',170,'black','s-cherries'],
+ [-990,3020,'canvas',170,'','m-cutout'],
+ [540,2810,'mat',120,'white','s-leo'],
+ [1990,-660,'flush',150,'walnut','s-coaster'],
+ [-900,2580,'canvas',150,'','s-lemons'],
+ [1890,300,'mat',140,'gilt','s-kite'],
+ [-930,-190,'flush',150,'black','s-projector'],
+ [820,2060,'canvas',150,'','s-cygnus'],
+ [1870,2340,'flush',170,'ebony','s-train'],
+ [-590,1520,'mat',130,'white','s-pool'],
+ [-690,2580,'flush',140,'black','s-scorpius'],
+ [1060,-960,'canvas',150,'','m-field',420/546],
+ [-1890,50,'mat',130,'walnut','s-beach'],
 ];
-FILL.forEach(([x,y,shape,W,H,fin,art],i)=>{ const m=Math.min(W,H); NODES.push({id:'f'+i,x,y,shape,W,H,fin,bw:Math.round(m*.15),mat:Math.round(m*.1),art,filler:true}); });
+FILL.forEach(([x,y,mount,pw,fin,art,ar=1],i)=>{ NODES.push({id:'f'+i,x,y,mount,pw,ar,fin,bw:Math.round(pw*(fin==='black'?.07:.1)),mat:Math.round(pw*.2),art,filler:true}); });
+for(const n of NODES){ // size each frame around its picture
+  if(n.mount==='canvas'){ n.bw=0; n.mat=0; } else if(n.mount==='flush') n.mat=0;
+  n.shape='rect'; n.ph=Math.round(n.pw/n.ar); n.W=n.pw+2*(n.bw+n.mat); n.H=n.ph+2*(n.bw+n.mat);
+}
 const MAIN=NODES.filter(n=>!n.filler);
 
 /* directions on the wall: 8 compass sectors, chosen by angle and distance */
@@ -540,10 +548,11 @@ function buildPiece(n){
     ctx.save(); ctx.clip(pathOf(o1)); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=14; ctx.shadowOffsetX=3; ctx.shadowOffsetY=5; ctx.fillStyle='#000'; ctx.fill(pathOf([[-400,-400],[W+400,-400],[W+400,H+400],[-400,H+400]],o1),'evenodd'); ctx.restore(); }
   el.appendChild(canvasOf(n,o2,bbox(o2)));
   ctx.save(); ctx.globalCompositeOperation='destination-out'; ctx.fill(pathOf(o2)); ctx.restore();
-  ctx.save(); ctx.clip(pathOf(o2));
+  if(ins){ ctx.save(); ctx.clip(pathOf(o2));
   ctx.shadowColor='rgba(0,0,0,.65)'; ctx.shadowBlur=22; ctx.shadowOffsetX=4; ctx.shadowOffsetY=7; ctx.fillStyle='#000'; ctx.fill(pathOf([[-400,-400],[W+400,-400],[W+400,H+400],[-400,H+400]],o2),'evenodd');
-  ctx.restore();
-  ctx.lineWidth=1.6; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.stroke(pathOf(outline(n.shape,W,H,ins+mt-.8)));                  // bevel cut of the mat
+  ctx.restore(); }
+  if(mt){ ctx.lineWidth=1.6; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.stroke(pathOf(outline(n.shape,W,H,ins+mt-.8))); }                  // bevel cut of the mat
+  if(!ins){ ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(W-1.5,0,1.5,H); ctx.fillRect(0,H-1.5,W,1.5); ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(0,0,W,1); } // the canvas edge
   ctx.restore();
   cv.classList.add('mat'); el.appendChild(cv);
   const glare=document.createElement('div'); glare.className='glare'; Object.assign(glare.style,{left:(-W/2+ins)+'px',top:(-H/2+ins)+'px',width:(W-2*ins)+'px',height:(H-2*ins)+'px',clipPath:`path('${clipPathStr(outline(n.shape,W,H,ins).map(p=>[p[0]-ins,p[1]-ins]))}')`}); el.appendChild(glare);
