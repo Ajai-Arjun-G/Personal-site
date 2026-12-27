@@ -583,10 +583,10 @@ function bump(dx,dy){ if(tw) return; const from={x:cam.x,y:cam.y,z:cam.z}; tw={t
 function sizeLabel(n){ const l=n.el&&n.el.querySelector('.label'); if(l) l.style.transform=`translateX(-50%) scale(${plateScale(fitZ(n)).toFixed(3)})`; }
 // While you stand at a painting the view sways a little, like a person looking: a slow lean in and out,
 // a little side to side, a little up and down. It fades in once the camera settles and out when it moves.
-let sway=0;
+let sway=0; const SWAY=2.5; // how strong the sway is: 1 was the first, very gentle try
 function swayAt(now){
   const t=now/1000, wave=(a,b,c)=>Math.sin(t*a)*.6+Math.sin(t*b+1.7)*.3+Math.sin(t*c+4.1)*.1;
-  return {x:wave(.31,.53,1.1)*9*sway, y:wave(.23,.47,.9)*6*sway, z:1+wave(.17,.29,.61)*.012*sway, rx:wave(.19,.41,.83)*.5*sway, ry:wave(.27,.37,.71)*.6*sway};
+  const k=sway*SWAY; return {x:wave(.31,.53,1.1)*9*k, y:wave(.23,.47,.9)*6*k, z:1+wave(.17,.29,.61)*.012*k, rx:wave(.19,.41,.83)*.5*k, ry:wave(.27,.37,.71)*.6*k};
 }
 function applyCam(now=performance.now()){
   const still=!tw&&!entering&&!document.body.classList.contains('arriving')&&!stage.classList.contains('dragging')&&!reduced();
