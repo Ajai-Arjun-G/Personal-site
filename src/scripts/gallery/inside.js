@@ -144,12 +144,8 @@ const WORLDS = {
     },
   },
   sauce: {
-    a: 'sauce', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
-    draw(x, s) { // the halftone dots drift, and now and then a drop falls from the tear
-      x.globalCompositeOperation = 'lighter'; dust(x, s, '255,236,150', .35); x.globalCompositeOperation = 'source-over';
-      for (let i = 0; i < 3; i++) { const t = (s.now * .35 + i / 3) % 1, [px, py] = s.at(.33, .3 + t * .7), r = s.k * .009; x.globalAlpha = Math.sin(Math.PI * t); x.fillStyle = '#c8302a'; x.beginPath(); x.ellipse(px, py, r * .8, r * (1 + t * .6), 0, 0, TAU); x.fill(); }
-      x.globalAlpha = 1;
-    },
+    a: 'sauce', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.1],
+    draw(x, s) { x.globalCompositeOperation = 'lighter'; dust(x, s, '255,240,210', .25); x.globalCompositeOperation = 'source-over'; },
   },
   music: {
     a: 'music', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
