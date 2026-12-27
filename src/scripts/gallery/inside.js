@@ -248,6 +248,6 @@ addEventListener('pointermove', (e) => { if (open && e.pointerType === 'mouse') 
 addEventListener('resize', measure);
 addEventListener('popstate', () => { if (open && location.hash !== '#' + open.id) close(true); });
 
-import { paintName } from './intro.js';
-window.GalleryParts = { openInside, closeInside, preload, paintName, has: (id) => id in WORLDS };
+import { frameName } from './intro.js';
+window.GalleryParts = { openInside, closeInside, preload, frameName, has: (id) => id in WORLDS };
 dispatchEvent(new Event('gallery-parts'));

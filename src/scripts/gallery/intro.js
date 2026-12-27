@@ -1,72 +1,80 @@
-// The opening: the name is painted on the bare wall, the frame closes around it, then the gallery appears.
-// Stroke paths follow the middle of each letter in public/gallery/name.webp (x and y from 0 to 1).
-const raw = (pts) => pts.map(([x, y]) => [(x / 1216 - .07) / .86, (y / 848 - .07) / .86]);
-const A = [[428, 354], [352, 320], [290, 362], [240, 442], [226, 490], [262, 507], [330, 465], [390, 398], [412, 362], [394, 425], [414, 476], [456, 497]];
-const STROKES = [
-  { p: raw(A), t: 620 },
-  { p: raw([[524, 328], [530, 385], [506, 480], [480, 560], [430, 642], [388, 636], [372, 598]]), t: 460 },
-  { p: raw(A.map(([x, y]) => [x + 374, y])), t: 620 },
-  { p: raw([[905, 356], [886, 430], [864, 512]]), t: 260 },
-  { p: raw([[582, 196], [562, 226]]), t: 130 }, { p: raw([[946, 222], [930, 258]]), t: 130 },
-  { p: raw([[992, 462], [966, 484]]), t: 170, ink: '#24225a' },
-];
-const LIFT = 95, GROUND = 1150;
-const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
-const ease = (t) => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+// The opening: a flat colour comes up on the bare wall, then the name, then two hands carry the whole
+// frame in and set it down over them. The gallery's camera then steps back to the wall.
 
-function curve(pts, n = 70) { // a smooth line through the points, evenly spaced
-  const P = [pts[0], ...pts, pts[pts.length - 1]], out = [];
-  for (let i = 1; i < P.length - 2; i++) for (let k = 0; k < 24; k++) { const t = k / 24, f = (a) => .5 * (2 * P[i][a] + (P[i + 1][a] - P[i - 1][a]) * t + (2 * P[i - 1][a] - 5 * P[i][a] + 4 * P[i + 1][a] - P[i + 2][a]) * t * t + (3 * P[i][a] - P[i - 1][a] - 3 * P[i + 1][a] + P[i + 2][a]) * t ** 3); out.push([f(0), f(1)]); }
-  out.push(pts[pts.length - 1]); const L = [0]; for (let i = 1; i < out.length; i++) L.push(L[i - 1] + Math.hypot((out[i][0] - out[i - 1][0]) * 1.43, out[i][1] - out[i - 1][1]));
-  return Array.from({ length: n + 1 }, (_, k) => { const d = L[L.length - 1] * k / n; let i = 1; while (i < L.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [out[i - 1][0] + (out[i][0] - out[i - 1][0]) * f, out[i - 1][1] + (out[i][1] - out[i - 1][1]) * f]; });
-}
-function brush(x, px, py, k, ink, tilt) { // a flat hog-hair brush, its tip on the canvas
-  x.save(); x.translate(px, py); x.rotate(tilt); x.scale(k, k); x.shadowColor = 'rgba(50,30,20,.35)'; x.shadowBlur = 16; x.shadowOffsetX = 18; x.shadowOffsetY = 22;
-  const wood = x.createLinearGradient(-9, 0, 9, 0); wood.addColorStop(0, '#5d2c1a'); wood.addColorStop(.35, '#b5653a'); wood.addColorStop(1, '#4a2114'); x.fillStyle = wood; x.beginPath(); x.moveTo(-8, -108); x.bezierCurveTo(-13, -170, -5, -260, -3, -372); x.quadraticCurveTo(0, -380, 3, -372); x.bezierCurveTo(5, -260, 13, -170, 8, -108); x.fill();
-  x.shadowColor = 'transparent'; const tin = x.createLinearGradient(-15, 0, 15, 0); tin.addColorStop(0, '#6f6a64'); tin.addColorStop(.3, '#f4f0e8'); tin.addColorStop(.6, '#a8a29a'); tin.addColorStop(1, '#5f5a55'); x.fillStyle = tin; x.beginPath(); x.moveTo(-15, -58); x.lineTo(15, -58); x.lineTo(9, -112); x.lineTo(-9, -112); x.fill(); x.fillStyle = 'rgba(60,50,45,.4)'; x.fillRect(-14, -72, 28, 3); x.fillRect(-12, -84, 24, 3);
-  x.fillStyle = '#d8b27a'; x.beginPath(); x.moveTo(-15, -58); x.bezierCurveTo(-20, -34, -16, -12, -6, 2); x.lineTo(8, 2); x.bezierCurveTo(17, -12, 20, -34, 15, -58); x.fill();
-  x.fillStyle = ink; x.beginPath(); x.moveTo(-18, -30); x.bezierCurveTo(-17, -12, -12, 0, -4, 5); x.lineTo(7, 4); x.bezierCurveTo(15, -6, 18, -16, 18, -32); for (let i = 4; i >= -4; i--) x.lineTo(i * 4.2, -30 - (i % 2 ? 9 : 0)); x.fill();
-  x.strokeStyle = 'rgba(70,35,15,.28)'; x.lineWidth = 1; for (let i = -3; i <= 3; i++) { x.beginPath(); x.moveTo(i * 4.4, -56); x.quadraticCurveTo(i * 5.4, -26, i * 2.2, 0); x.stroke(); }
-  x.restore();
+const SKIN = '#c58a5f', SKIN_DARK = '#9c6440', SKIN_LIGHT = '#dea47a', NAIL = '#efc3a2', SLEEVE = '#2c3458', CUFF = '#3d4775';
+
+// A right hand gripping the right edge of a frame, seen from the front: the thumb lies on the rail,
+// the fingers are hidden behind it, and the arm runs off down and to the right.
+// The frame's outer edge is x = 0, the grip is at y = 0; the rail lies at x < 0.
+function handSvg() {
+  return `<svg viewBox="-90 -150 900 1100" width="900" height="1100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2=".3"><stop offset="0" stop-color="${SKIN_LIGHT}"/><stop offset=".55" stop-color="${SKIN}"/><stop offset="1" stop-color="${SKIN_DARK}"/></linearGradient></defs>
+    <path d="M44 96 L330 700" stroke="${SKIN}" stroke-width="74" stroke-linecap="round"/>
+    <path d="M150 300 L560 1160" stroke="${SLEEVE}" stroke-width="100" stroke-linecap="round"/>
+    <path d="M118 262 L150 330" stroke="${CUFF}" stroke-width="104" stroke-linecap="round" opacity=".9"/>
+    <path fill="url(#skin)" d="M-2 -84 C20 -98 54 -92 64 -62 C74 -30 76 22 74 62 C76 84 84 100 86 116 L30 132 C18 112 10 92 6 72
+      C-14 54 -38 28 -56 4 C-66 -8 -62 -26 -48 -28 C-34 -22 -16 -4 -2 10 Z"/>
+    <path d="M-48 -28 C-34 -22 -16 -4 -2 10" stroke="${SKIN_DARK}" stroke-width="3" fill="none" opacity=".35"/>
+    <path d="M6 72 C-2 62 -8 56 -14 50" stroke="${SKIN_DARK}" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>
+    <path d="M10 -82 C26 -84 40 -74 44 -60 M4 -40 C20 -42 34 -34 40 -22" stroke="${SKIN_DARK}" stroke-width="3.5" fill="none" opacity=".35" stroke-linecap="round"/>
+    <ellipse cx="-49" cy="-16" rx="9" ry="7" transform="rotate(-48 -49 -16)" fill="${NAIL}"/>
+  </svg>`;
 }
 
-// piece: the element on the wall. box: the painting's place inside it. frame: the finished frame canvas.
-export async function paintName({ piece, box, frame, pad }) {
-  const [ground, name] = await Promise.all([load('/gallery/name-ground.webp'), load('/gallery/name.webp')]); if (!ground || !name) return;
-  const M = 260, d = Math.min(2, devicePixelRatio || 1) * 1.1, W = box.w + M * 2, H = box.h + M * 2, c = document.createElement('canvas'), x = c.getContext('2d');
-  c.width = W * d; c.height = H * d; Object.assign(c.style, { position: 'absolute', left: box.x - M + 'px', top: box.y - M + 'px', width: W + 'px', height: H + 'px', pointerEvents: 'none', zIndex: 1 }); piece.appendChild(c);
-  const O = 16; // the ground runs a little under the mat, so its ragged edge is hidden once framed
-  const layer = () => { const q = document.createElement('canvas'); q.width = (box.w + O * 2) * d; q.height = (box.h + O * 2) * d; const y = q.getContext('2d'); y.scale(d, d); y.translate(O, O); y.lineCap = y.lineJoin = 'round'; return [q, y]; };
-  const [wash, wx] = layer(), [ink, ix] = layer(), [tmp, tx] = layer();
-  // the ground goes on in six wide passes, each made of many bristle lines
-  const rows = 6, bristles = Array.from({ length: rows }, () => Array.from({ length: 34 }, () => [Math.random(), Math.random() * .028, .972 + Math.random() * .028]));
-  let done = 0; const lines = STROKES.map((s) => curve(s.p)); let start = 0; const total = GROUND + STROKES.reduce((a, s) => a + s.t + LIFT, 0) + 180;
-  let skip = false; const hurry = () => { skip = true; }; for (const e of ['pointerdown', 'keydown', 'wheel']) addEventListener(e, hurry, { once: true, passive: true });
-  const at = ([u, v]) => [u * box.w, v * box.h];
-  await new Promise((ok) => requestAnimationFrame(function step(now) {
-    start ||= now; const t = skip ? total : now - start; let tip = null, col = '#e0672f', tilt = .5;
-    const g = Math.min(1, t / GROUND) * rows, gh = box.h + O * 2, gw = box.w + O * 2, rh = gh / rows;
-    wx.clearRect(-O, -O, gw, gh); wx.lineWidth = rh / 13; wx.strokeStyle = '#000';
-    for (let r = 0; r < Math.min(rows, Math.ceil(g)); r++) { const f = ease(Math.min(1, g - r)), back = r % 2; for (const [v, a, b] of bristles[r]) { const y = -O + (r + .06 + v * .88) * rh, x0 = -O + (back ? b : a) * gw, x1 = -O + (back ? a : b) * gw, xe = x0 + (x1 - x0) * Math.min(1, f * 1.04); wx.beginPath(); wx.moveTo(x0, y); wx.lineTo(xe, y + Math.sin(v * 9 + xe * .012) * 2.4); wx.stroke(); } if (r === Math.ceil(g) - 1 && g < rows) tip = [(back ? 1 - f : f) * box.w, (r + .5) * rh]; }
-    if (t >= GROUND * .98) { wx.fillRect(0, 0, box.w, box.h); }
-    if (tip) { col = '#f2b98c'; tilt = .42; }
-    let clock = t - GROUND; ix.lineWidth = box.h * .128;
-    for (const [i, s] of STROKES.entries()) {
-      if (clock <= 0) break; const f = ease(Math.min(1, clock / s.t)), L = lines[i], n = Math.max(1, Math.round(f * (L.length - 1)));
-      if (i >= done) { ix.beginPath(); L.slice(0, n + 1).forEach((q, k) => ix[k ? 'lineTo' : 'moveTo'](...at(q))); ix.stroke(); }
-      if (clock < s.t) { tip = at(L[n]); col = s.ink || '#e0672f'; tilt = .5 + Math.sin(f * 6) * .08; } else if (clock < s.t + LIFT && STROKES[i + 1]) { const k = (clock - s.t) / LIFT, a = at(L[L.length - 1]), b = at(lines[i + 1][0]); tip = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - Math.sin(k * Math.PI) * 26]; col = STROKES[i + 1].ink || '#e0672f'; if (i >= done) done = i + 1; }
-      clock -= s.t + LIFT;
-    }
-    if (skip) { ix.fillRect(0, 0, box.w, box.h); tip = null; }
-    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
-    for (const [mask, pic] of [[wash, ground], [ink, name]]) { tx.globalCompositeOperation = 'source-over'; tx.clearRect(-O, -O, gw, gh); if (pic === ground) tx.drawImage(pic, -O, -O, gw, gh); tx.drawImage(pic, 0, 0, box.w, box.h); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(mask, -O, -O, gw, gh); x.drawImage(tmp, M - O, M - O, gw, gh); }
-    if (tip) brush(x, tip[0] + M, tip[1] + M, box.h / 420, col, tilt);
-    if (t < total) requestAnimationFrame(step); else ok();
-  }));
-  // four rails slide in and meet at the mitres
-  const fw = frame.offsetWidth, fh = frame.offsetHeight, left = frame.style.left, top = frame.style.top, m = Math.min(fw, fh) / 2;
-  const cut = [`0 0,${fw}px 0,${fw}px 2px,${fw - m}px ${m + 2}px,${m}px ${m + 2}px,0 2px`, `${fw}px 0,${fw}px ${fh}px,${fw - m}px ${fh - m}px,${fw - m}px ${m}px`, `0 ${fh}px,0 ${fh - 2}px,${m}px ${fh - m - 2}px,${fw - m}px ${fh - m - 2}px,${fw}px ${fh - 2}px,${fw}px ${fh}px`, `0 0,${m}px ${m}px,${m}px ${fh - m}px,0 ${fh}px`], from = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-  const rails = cut.map((p, i) => { const r = document.createElement('canvas'); r.width = frame.width; r.height = frame.height; r.getContext('2d').drawImage(frame, 0, 0); Object.assign(r.style, { position: 'absolute', left, top, width: fw + 'px', height: fh + 'px', clipPath: `polygon(${p})`, zIndex: 2, pointerEvents: 'none' }); piece.appendChild(r); return r.animate([{ transform: `translate(${from[i][0] * 210}px,${from[i][1] * 210}px)`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: skip ? 260 : 880, delay: skip ? 0 : i % 2 * 130, easing: 'cubic-bezier(.3,.9,.35,1)', fill: 'both' }).finished.then(() => r); });
-  const parts = await Promise.all(rails); for (const e of ['pointerdown', 'keydown', 'wheel']) removeEventListener(e, hurry);
-  return () => { c.remove(); parts.forEach((r) => r.remove()); };
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// piece: the element on the wall. box: where the picture sits in it. frame: the finished frame canvas.
+// draw(ctx, w, h, part) paints the picture: part 'ground' is the colour, 'text' the name.
+// size: the frame's outer width and height.
+export async function frameName({ piece, box, frame, draw, size }) {
+  await document.fonts.load(`600 ${Math.round(box.h * .5)}px Caveat`).catch(() => {});
+  let skip = false; const hurry = () => { skip = true; };
+  const ev = ['pointerdown', 'keydown', 'wheel']; for (const e of ev) addEventListener(e, hurry, { once: true, passive: true });
+  const art = piece.querySelector('.art'), made = [];
+  const add = (el, css) => { Object.assign(el.style, { position: 'absolute', pointerEvents: 'none' }, css); piece.appendChild(el); made.push(el); return el; };
+  const d = Math.min(2, devicePixelRatio || 1) * 1.2;
+  const layer = (part, z) => {
+    const c = document.createElement('canvas'); c.width = Math.ceil(box.w * d); c.height = Math.ceil(box.h * d);
+    const x = c.getContext('2d'); x.scale(d, d); draw(x, box.w, box.h, part);
+    return add(c, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px', clipPath: art ? art.style.clipPath : '', zIndex: z, opacity: 0 });
+  };
+  const play = (el, frames, o) => el.animate(frames, { fill: 'both', easing: 'cubic-bezier(.25,.8,.3,1)', ...o, duration: skip ? 1 : o.duration, delay: skip ? 0 : o.delay || 0 }).finished;
+
+  // 1. the colour, then the name
+  const ground = layer('ground', 1), text = layer('text', 1);
+  await play(ground, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
+  await play(text, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 750, delay: 150 });
+  if (!skip) await wait(350);
+
+  // 2. the whole frame, carried in by two hands and set down
+  const fw = frame.offsetWidth, fh = frame.offsetHeight;
+  const rig = add(document.createElement('div'), { left: '0px', top: '0px', width: '0px', height: '0px', zIndex: 2 });
+  const lift = document.createElement('div'); // the frame's shadow while it is still off the wall
+  Object.assign(lift.style, { position: 'absolute', left: -size.W / 2 + 'px', top: -size.H / 2 + 'px', width: size.W + 'px', height: size.H + 'px', boxShadow: '40px 80px 90px rgba(30,30,50,.38)', borderRadius: '4px' });
+  rig.appendChild(lift);
+  const copy = document.createElement('canvas'); copy.width = frame.width; copy.height = frame.height; copy.getContext('2d').drawImage(frame, 0, 0);
+  Object.assign(copy.style, { position: 'absolute', left: frame.style.left, top: frame.style.top, width: fw + 'px', height: fh + 'px' });
+  rig.appendChild(copy);
+  const k = size.H / 560, hands = [1, -1].map((side) => {
+    const h = document.createElement('div'); h.innerHTML = handSvg();
+    Object.assign(h.style, { position: 'absolute', left: side * size.W / 2 - 90 + 'px', top: '-150px', width: '900px', height: '1100px', transformOrigin: '90px 150px', transform: `scale(${side * k},${k})`, filter: 'drop-shadow(8px 14px 10px rgba(30,20,20,.3))' });
+    rig.appendChild(h); return { h, side };
+  });
+  await play(rig, [
+    { opacity: 0, transform: 'translate(-40px,-170px) scale(1.2) rotate(-2.5deg)' },
+    { opacity: 1, offset: .22 },
+    { opacity: 1, transform: 'translate(0,-10px) scale(1.012) rotate(.3deg)', offset: .8 },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 1700, easing: 'cubic-bezier(.3,.6,.35,1)' });
+  play(lift, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+  if (!skip) await wait(250);
+
+  // 3. the hands let go and move away
+  await Promise.all(hands.map(({ h, side }) => play(h, [
+    { transform: `scale(${side * k},${k})`, opacity: 1 },
+    { transform: `translate(${side * 90}px,30px) scale(${side * k},${k})`, opacity: 1, offset: .45 },
+    { transform: `translate(${side * 420}px,260px) scale(${side * k},${k})`, opacity: 0 },
+  ], { duration: 900, easing: 'cubic-bezier(.5,0,.6,1)' })));
+  for (const e of ev) removeEventListener(e, hurry);
+  return () => made.forEach((el) => el.remove());
 }

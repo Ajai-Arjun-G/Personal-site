@@ -503,7 +503,23 @@ function neighbour(from,dir,tol=55){
 /* ============ build the pieces ============ */
 const PAD=80;
 // Each painting is a still picture in public/gallery, set behind the opening cut in its frame.
+// The first frame holds no picture: one flat colour and the name, set in the logo's hand.
+const NAME_BG='#f6d5b6';
+function drawName(x,w,h,part='all'){
+  if(part!=='text'){ x.fillStyle=NAME_BG; x.fillRect(0,0,w,h); }
+  if(part==='ground') return;
+  const fs=h*.62; x.font=`600 ${fs}px Caveat, cursive`; x.textBaseline='alphabetic';
+  const a=x.measureText('ajai').width, dot=x.measureText('.').width, x0=(w-a-dot)/2, y=h*.6;
+  x.fillStyle='#e0672f'; x.fillText('ajai',x0,y); x.fillStyle='#24225a'; x.fillText('.',x0+a,y);
+}
 function canvasOf(n,open,bb){
+  if(n.id==='name'){
+    const w=bb.x1-bb.x0, h=bb.y1-bb.y0, d=Math.min(2,devicePixelRatio||1)*1.2, c=document.createElement('canvas'); c.className='art'; c.width=Math.ceil(w*d); c.height=Math.ceil(h*d);
+    Object.assign(c.style,{left:(bb.x0-n.W/2)+'px',top:(bb.y0-n.H/2)+'px',width:w+'px',height:h+'px',clipPath:`path('${clipPathStr(open.map(p=>[p[0]-bb.x0,p[1]-bb.y0]))}')`});
+    const paint=()=>{ const x=c.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,w,h); drawName(x,w,h); };
+    paint(); document.fonts.load(`600 ${Math.round(h*.62)}px Caveat`).then(paint,()=>{});
+    return c;
+  }
   const im=new Image(); im.className='art'; im.alt=''; im.decoding='async'; im.draggable=false; im.src=`/gallery/${n.art||n.id}.webp`;
   Object.assign(im.style,{left:(bb.x0-n.W/2)+'px',top:(bb.y0-n.H/2)+'px',width:(bb.x1-bb.x0)+'px',height:(bb.y1-bb.y0)+'px',clipPath:`path('${clipPathStr(open.map(p=>[p[0]-bb.x0,p[1]-bb.y0]))}')`});
   return im;
@@ -661,11 +677,11 @@ const mapEl=$('#map');
 function mapUpdate(){ mapEl.querySelectorAll('.n').forEach(c=>c.classList.toggle('cur',c.dataset.id===cur.id)); const cap=$('#mapcap'); if(cap) cap.textContent=cur.title; }
 /* ============ start-up ============ */
 addEventListener('resize',()=>{ vw=innerWidth; vh=innerHeight; if(!tw&&!entering){ const f=focus(cur); cam.x=f.x; cam.y=f.y; cam.z=f.z; } MAIN.forEach(sizeLabel); chips(); });
-// First visit: the name is painted, then framed, then everything else comes in.
+// First visit: a flat colour, then the name, then two hands set the whole frame on it; then the camera steps back to the wall.
 async function opening(f,hang){
   const n=byId.name, el=n.el, fr=el.querySelector('.fr'), art=el.querySelector('.art'), k=1.12;
   cam.x=n.x; cam.y=n.y; cam.z=Math.min(f.z*k,vw*.9/n.W); entering=true; let clear=null;
-  try{ const P=await Promise.race([parts,new Promise(r=>setTimeout(r,4000))]); if(P) clear=await P.paintName({piece:el,box:{x:parseFloat(art.style.left),y:parseFloat(art.style.top),w:parseFloat(art.style.width),h:parseFloat(art.style.height)},frame:fr}); }catch(e){ console.warn(e); }
+  try{ const P=await Promise.race([parts,new Promise(r=>setTimeout(r,4000))]); if(P) clear=await P.frameName({piece:el,box:{x:parseFloat(art.style.left),y:parseFloat(art.style.top),w:parseFloat(art.style.width),h:parseFloat(art.style.height)},frame:fr,draw:drawName,size:{W:n.W,H:n.H}}); }catch(e){ console.warn(e); }
   el.classList.add('hung'); entering=false; hang(); tw={t0:performance.now()+150,dur:1300,from:{...cam},to:f,dolly:0};
   setTimeout(()=>{ document.body.classList.remove('arriving'); chips(); setTimeout(()=>clear&&clear(),900); },250);
 }
