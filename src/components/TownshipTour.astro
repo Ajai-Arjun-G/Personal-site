@@ -1,0 +1,36 @@
+---
+// A tour of the real town: its four places, how a ticket is priced, and the time of day.
+import { places, tickets } from '../data/projects';
+const times = [['street', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']];
+---
+<section class="sec" data-section="Four places">
+  <h2>Four places</h2>
+  <p class="intro">Each part of the app is a floating island. You tap between them instead of opening menus.</p>
+  <ul class="places">{places.map((p) => <li><img src={`/real/town-${p.id}.webp`} alt={`The ${p.name.replace('The ', '')} island in Township`} width="1200" height="750" loading="lazy" /><h3>{p.name}</h3><p>{p.text}</p></li>)}</ul>
+</section>
+<section class="sec" data-section="What a task earns">
+  <h2>What a task earns</h2>
+  <p class="intro">Type a task and the town guesses its size and which dish it is. You can change the size. Serve it and the coins are yours. The longer a ticket hangs around, the less it pays, but never below half.</p>
+  <ul class="tickets">{tickets.map((t) => <li><small>{t.size}</small><b>{t.task}</b><span>{t.dish}</span><strong>{t.coins} coins</strong></li>)}</ul>
+</section>
+<section class="sec" data-section="Time of day">
+  <h2>Day, sunset, night</h2>
+  <p class="intro">The town follows your clock, or you can change it yourself.</p>
+  <div class="time"><div class="view">{times.map(([id, n], i) => <img src={`/real/town-${id}.webp`} alt={`Shop Street, ${n.toLowerCase()}`} class:list={{ on: i === 0 }} width="1200" height="750" loading="lazy" />)}</div>
+  <div class="pick" role="group" aria-label="Time of day">{times.map(([, n], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}</div></div>
+</section>
+<script>
+  const imgs = document.querySelectorAll('.time img'), btns = document.querySelectorAll<HTMLButtonElement>('.time button');
+  btns.forEach((b, i) => { b.onclick = () => { btns.forEach((o, j) => o.setAttribute('aria-pressed', String(i === j))); imgs.forEach((o, j) => o.classList.toggle('on', i === j)); }; });
+</script>
+<style>
+  img { display:block; width:100%; height:auto; border-radius:14px; } ul { list-style:none; margin:0; padding:0; } p { margin:0; text-wrap:pretty; }
+  .places { display:grid; grid-template-columns:1fr 1fr; gap:2.6rem 2rem; } .places h3 { margin:1rem 0 .3rem; font-weight:600; font-size:1.5rem; }
+  .tickets { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; padding-top:14px; border-top:8px solid var(--d); }
+  .tickets li { display:grid; gap:.15rem; padding:1.1rem 1.1rem 1.3rem; background:#fff3e2; border:3px solid #4a2f3a; color:#4a2f3a; transform-origin:50% 0; }
+  .tickets li:nth-child(odd) { rotate:-1.2deg; } .tickets li:nth-child(even) { rotate:1deg; }
+  .tickets b { font-weight:600; font-size:1.25rem; line-height:1.2; min-height:2.4em; } .tickets small { font-size:1rem; } .tickets strong { margin-top:.6rem; font-weight:700; font-size:1.3rem; color:#a8432f; }
+  .view { position:relative; } .view img:not(:first-child) { position:absolute; inset:0; } .view img { opacity:0; transition:opacity .8s; } .view img.on { opacity:1; }
+  .pick { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem; } .pick button { min-height:48px; padding:0 1.3rem; border:3px solid var(--d); border-radius:99px; background:none; color:var(--d); font:600 1.05rem var(--f); cursor:pointer; } .pick button[aria-pressed=true] { background:var(--d); color:#fff; } .pick button:focus-visible { outline:3px solid var(--c); outline-offset:3px; }
+  @media (max-width:760px) { .places { grid-template-columns:1fr; } .tickets { grid-template-columns:1fr 1fr; } }
+</style>

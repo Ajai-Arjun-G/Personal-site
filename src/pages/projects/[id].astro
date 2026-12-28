@@ -1,0 +1,76 @@
+---
+// One page per real project, in that project's own colours.
+import '@fontsource-variable/fredoka';
+import Layout from '../../layouts/Layout.astro';
+import WonderlaDay from '../../components/WonderlaDay.astro';
+import TownshipTour from '../../components/TownshipTour.astro';
+import SkyFade from '../../components/SkyFade.astro';
+import { projects } from '../../data/projects';
+export function getStaticPaths() { return projects.map((project, i) => ({ params: { id: project.id }, props: { project, next: projects[(i + 1) % projects.length] } })); }
+const { project: p, next } = Astro.props;
+const [hero] = p.shots;
+---
+<Layout title={`${p.name} · Ajai`} description={p.lead} image={hero.src} bare>
+  <div class="page" style={`--c:${p.color};--t:${p.fg};--d:${p.dark};--w:64rem;--tl-color:${p.dark};--tl-bg:#fff`}>
+    <header class="top"><a class="brand" href="/">ajai.</a><nav aria-label="Main"><a href={`/#${p.id}`}>Back to the dots</a><a href="/projects">Projects</a></nav></header>
+    <main>
+      <section class="hero" data-section={p.name}>
+        <h1>{p.name}</h1>
+        <p class="lead">{p.lead}</p>
+        <p class="cta"><a class="btn" href={p.live}>Visit {p.name}</a>{p.code && <a class="plain" href={p.code}>See the code</a>}</p>
+        {p.note && <p class="note">{p.note}</p>}
+      </section>
+      <figure class="shot first"><div class="screen"><video src={`/real/${p.clip.src}.mp4`} poster={`/real/${p.clip.src}.webp`} width="1120" height="700" muted loop playsinline preload="metadata" aria-label={p.clip.alt}></video><button type="button" class="hold" aria-label="Pause the recording" hidden></button></div><figcaption>{p.clip.caption}</figcaption></figure>
+      {p.id === 'wonderla' && <WonderlaDay />}
+      {p.id === 'township' && <TownshipTour />}
+      {p.id === 'your-sky' && <SkyFade />}
+      <section class="how" data-section="How it’s built">
+        <h2>How it’s built</h2>
+        <div class="parts">{p.parts.map((x) => <div><h3>{x.title}</h3><p>{x.text}</p></div>)}</div>
+      </section>
+      <section class="facts">
+        <p><b>Made with</b> {p.made}.</p>
+        {p.credit && <p>{p.credit.text} <a href={p.credit.href}>See the original</a>.</p>}
+      </section>
+    </main>
+    <a class="next" href={`/projects/${next.id}`} style={`--nc:${next.color};--nt:${next.fg}`} data-section="Next"><span class="dot"></span><b>{next.name}</b><small>{next.tag}</small></a>
+  </div>
+  <script>
+    // The recording plays while it is on screen, unless you paused it or asked for less motion.
+    const v = document.querySelector<HTMLVideoElement>('.shot.first video')!, hold = document.querySelector<HTMLButtonElement>('.hold')!;
+    let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+    const sync = () => { if (wanted && seen) v.play().catch(() => {}); else v.pause(); hold.classList.toggle('off', !wanted); hold.setAttribute('aria-label', wanted ? 'Pause the recording' : 'Play the recording'); };
+    hold.hidden = false; hold.onclick = () => { wanted = !wanted; sync(); };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: 0.2 }).observe(v);
+  </script>
+</Layout>
+<style>
+  .page { --f:'Fredoka Variable',system-ui,sans-serif; font-family:var(--f); font-size:1.15rem; line-height:1.5; color:#1d2a36; background:#fbfdff; overflow-x:clip; }
+  .top { position:absolute; inset:0 0 auto; z-index:2; display:flex; justify-content:space-between; align-items:center; padding:1.1rem 2rem; }
+  .top a { color:var(--t); text-decoration:none; font-weight:500; font-size:1.05rem; } .top a:hover { text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:2px; }
+  .top .brand { font-family:var(--f); font-weight:700; font-size:1.75rem; } .top nav { display:flex; gap:1.5rem; font-family:var(--f); }
+  .hero { background:var(--c); color:var(--t); padding:8.5rem max(6vw,calc((100vw - 64rem)/2)) 17rem; }
+  .hero h1 { margin:0 0 1.2rem; font:700 clamp(3.4rem,10vw,8.5rem)/.92 var(--f); letter-spacing:-.02em; }
+  .hero .lead { margin:0; max-width:36rem; font-size:clamp(1.25rem,2vw,1.6rem); line-height:1.42; text-wrap:pretty; }
+  .cta { display:flex; flex-wrap:wrap; gap:.8rem 1.6rem; align-items:center; margin:2rem 0 0; }
+  .btn { display:inline-flex; align-items:center; min-height:54px; padding:0 1.8rem; border-radius:99px; background:var(--t); color:var(--c); font-weight:600; text-decoration:none; transition:transform .25s cubic-bezier(.3,1.6,.5,1); } .btn:hover { transform:scale(1.05); }
+  .plain { color:inherit; font-weight:500; text-decoration-thickness:2px; text-underline-offset:5px; } .note { margin:1.2rem 0 0; }
+  .shot { margin:0 auto; width:min(64rem,88vw); scroll-margin-top:3rem; } .shot.first { margin-top:-13rem; }
+  .screen { position:relative; } .shot video { background:var(--d); object-fit:cover; }
+  .hold { position:absolute; right:1rem; bottom:1rem; width:48px; height:48px; border:0; border-radius:50%; background:var(--d); cursor:pointer; } .hold::before { content:''; position:absolute; inset:15px 16px; border:solid #fff; border-width:0 5px; } .hold.off::before { inset:14px 14px 14px 18px; border:0; background:#fff; clip-path:polygon(0 0,100% 50%,0 100%); } .hold:focus-visible { outline:3px solid var(--d); outline-offset:3px; }
+  .shot video { display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 0 0 4px var(--d), 12px 12px 0 4px var(--d); }
+  .shot figcaption { margin:1.6rem 0 0; color:#4a5b6a; }
+  .how { width:min(64rem,88vw); margin:0 auto; padding:5rem 0 4.5rem; }
+  .page :global(.sec) { width:min(64rem,88vw); margin:0 auto; padding:5rem 0 0; } .page :global(.sec h2) { margin:0 0 .8rem; font:700 clamp(2rem,4vw,3rem)/1.05 var(--f); color:var(--d); } .page :global(.sec h3) { font-family:var(--f); } .page :global(.sec .intro) { margin:0 0 2rem; max-width:44rem; font-size:1.25rem; text-wrap:pretty; }
+  h2 { margin:0 0 2rem; font:700 clamp(2rem,4vw,3rem)/1.05 var(--f); color:var(--d); }
+  .parts { display:grid; grid-template-columns:repeat(3,1fr); gap:2.4rem; }
+  .parts > div { padding-top:1.3rem; background:radial-gradient(circle,var(--d) 2.5px,transparent 3px) 0 0/12px 7px repeat-x; }
+  .parts h3 { margin:0 0 .5rem; font:600 1.35rem/1.2 var(--f); } .parts p { margin:0; text-wrap:pretty; }
+  .facts { width:min(64rem,88vw); margin:0 auto; padding:3.5rem 0 5.5rem; display:grid; gap:1.2rem; max-width:64rem; }
+  .facts p { margin:0; max-width:44rem; } .facts a { color:var(--d); }
+  .next { position:relative; display:grid; place-content:center; justify-items:center; min-height:24rem; overflow:hidden; color:var(--nt); text-decoration:none; }
+  .next .dot { position:absolute; left:50%; bottom:0; width:max(130vw,60rem); aspect-ratio:1; border-radius:50%; background:var(--nc); transform:translate(-50%,calc(100% - 22rem)); transition:transform .6s cubic-bezier(.2,.8,.2,1); }
+  .next:hover .dot, .next:focus-visible .dot { transform:translate(-50%,calc(100% - 26rem)); }
+  .next b { position:relative; font:700 clamp(2.6rem,7vw,5rem)/1 var(--f); } .next small { position:relative; font-size:1.2rem; margin-top:.8rem; }
+  @media (max-width:760px) { .top { padding:.8rem 1.1rem; } .top nav { gap:1rem; } .top a { font-size:1rem; } .hero { padding-top:6.5rem; padding-bottom:9rem; } .shot.first { margin-top:-6rem; } .parts { grid-template-columns:1fr; gap:2rem; } .how { padding:3.5rem 0; } .shot video { border-radius:10px; box-shadow:0 0 0 3px var(--d), 7px 7px 0 3px var(--d); } :global(.tl) { display:none; } }
+</style>

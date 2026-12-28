@@ -1,0 +1,75 @@
+---
+import { inside } from '../data/inside';
+const out = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
+---
+<div id="inside" role="dialog" aria-modal="true" aria-label="Inside the painting" hidden>
+  <canvas id="in-gl" aria-hidden="true"></canvas>
+  <canvas id="in-over" aria-hidden="true"></canvas>
+  <button class="in-back" id="in-back">← Back to the wall</button>
+  <div id="in-scroll" tabindex="-1">
+    {inside.map(w => (
+      <article data-in={w.id} hidden>
+        <section class="in-hero">
+          <div>
+            <h2>{w.name}</h2>
+            <p class="in-line">{w.line}</p>
+            {w.enter && <a class="in-enter" href={w.enter.href} {...out(w.enter.href)}>{w.enter.label} →</a>}
+            <button class="in-next">{w.enter ? 'Or see where it came from ↓' : 'See the idea ↓'}</button>
+          </div>
+        </section>
+        {w.parts.map(s => (
+          <section class="in-part">
+            <div class="in-card">
+              <small>{s.k}</small><h3>{s.h}</h3><p>{s.p}</p>
+              {s.note && <p class="in-note">{s.note}</p>}
+              <button class="in-next">Next ↓</button>
+            </div>
+          </section>
+        ))}
+        <section class="in-end">
+          <div>
+            <p class="in-line">{w.end}</p>
+            {w.enter && <a class="in-enter" href={w.enter.href} {...out(w.enter.href)}>{w.enter.label} →</a>}
+            <p class="in-links">{w.more && <a href={w.more}>How it was made</a>}<button data-in-back>Back to the wall</button></p>
+          </div>
+        </section>
+      </article>
+    ))}
+  </div>
+</div>
+<script>import '../scripts/gallery/inside.js';</script>
+<style is:global>
+#inside{position:fixed;inset:0;z-index:60;color:#fff;font-family:var(--font-body)}
+#inside[hidden],#inside [hidden]{display:none}
+#inside canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#in-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;outline:none;opacity:0;transition:opacity .7s;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) transparent}
+#inside.ready #in-scroll,#inside.ready .in-back{opacity:1}
+#inside section{box-sizing:border-box;min-height:100vh;min-height:100svh;padding:90px clamp(20px,7vw,110px) 70px;display:flex;align-items:center}
+#inside .in-hero,#inside .in-end{align-items:flex-end;padding-bottom:clamp(8px,3vh,40px);justify-content:center;text-align:center;text-shadow:0 2px 6px rgba(8,8,24,.75),0 2px 34px rgba(8,8,24,.75)}
+#inside .in-hero>div,#inside .in-end>div{padding:44px clamp(20px,7vw,120px) 30px;background:radial-gradient(closest-side,rgba(10,9,26,.62),rgba(10,9,26,.38) 55%,rgba(10,9,26,0))}
+#inside .in-part{min-height:125vh;min-height:125svh}
+#inside h2{font:600 clamp(58px,min(10vw,17vh),140px)/.9 var(--font-hand);letter-spacing:-.01em;margin:0 0 .12em}
+#inside .in-line{font-size:clamp(20px,2.2vw,28px);line-height:1.35;margin:0 0 28px;text-wrap:balance}
+#inside .in-enter{display:inline-block;background:#fff;color:#17172b;font:600 17px/1 var(--font-logo);padding:18px 28px;border-radius:99px;text-decoration:none;text-shadow:none;box-shadow:0 10px 34px rgba(8,8,24,.4);transition:transform .2s}
+#inside .in-enter:hover{transform:translateY(-2px)}
+#inside button{font:500 16px/1.2 var(--font-logo);color:#fff;background:none;border:0;cursor:pointer;padding:12px 0;text-shadow:inherit}
+#inside .in-next{border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:11px 20px;margin:10px 0 12px;transition:background .2s}
+#inside .in-next:hover{background:rgba(255,255,255,.16)}
+#inside .in-hero .in-next{display:block;margin:20px auto 0;background:rgba(14,13,30,.45)}
+#inside .in-card{width:min(470px,100%);background:rgba(14,13,30,.72);border-radius:8px;padding:28px 32px 18px}
+#inside small{font:600 14px var(--font-logo);color:#ffd9a0}
+#inside h3{font:600 clamp(28px,3vw,38px)/1.1 var(--font-logo);letter-spacing:-.02em;margin:8px 0 12px;text-wrap:balance}
+#inside .in-card p{font-size:18px;line-height:1.55;margin:0 0 10px}
+#inside .in-note{font-style:italic;opacity:.85}
+#inside .in-links{display:flex;gap:28px;justify-content:center;align-items:center;margin:20px 0 0}
+#inside .in-links a{color:#fff;font:500 16px/1.2 var(--font-logo);text-underline-offset:4px}
+#inside .in-links button{text-decoration:underline;text-underline-offset:4px}
+#inside .in-back{position:absolute;left:22px;top:16px;z-index:2;background:rgba(14,13,30,.62);border-radius:99px;padding:11px 17px;font-size:14px;opacity:0;transition:opacity .5s}
+#inside a:focus-visible,#inside button:focus-visible{outline:3px solid #ffd23f;outline-offset:4px}
+body.in-painting header.hd,body.in-painting .vs,body.in-painting #map,body.in-painting .chip{visibility:hidden}
+@media (max-width:760px){
+  #inside .in-part{align-items:flex-end;padding:0 14px 26px}
+  #inside .in-card{padding:20px 20px 10px}#inside .in-card p{font-size:16.5px;line-height:1.5}
+  #inside section{padding-left:18px;padding-right:18px}#inside .in-back{left:12px;top:12px}
+}
+</style>
