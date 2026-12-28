@@ -62,7 +62,7 @@ export const inside: Inside[] = [
     end: 'Take the bus in the meantime.',
   },
   {
-    id: 'sauce', name: 'Sauce packet', line: 'Torn at the corner.',
+    id: 'sauce', name: 'Sauce packet', line: 'Samosas, with a packet of sauce.',
     parts: [
       { k: 'The idea', h: 'A side project', p: 'A small project about a sauce packet. The details are on their way.' },
       { k: 'Where it stands', h: 'Coming soon', p: 'This one is still being worked out.' },

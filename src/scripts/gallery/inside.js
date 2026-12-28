@@ -150,14 +150,14 @@ const WORLDS = {
   music: {
     a: 'music', flow: 0, speed: .05, focus: [.5, .5], zoom: [1, 1.12],
     draw(x, s) { // notes rising from the headphones
-      x.textAlign = 'center'; x.fillStyle = '#16302c';
+      x.textAlign = 'center'; x.fillStyle = '#ffe6b0';
       for (let i = 0; i < 14; i++) { const t = (s.now * .08 + i / 14) % 1, u = .5 + Math.sin(i * 2.7) * .28 + Math.sin(s.now * .6 + i) * .015, [px, py] = s.at(u, .85 - t * .8); x.globalAlpha = Math.sin(Math.PI * t) * .85; x.font = `${Math.round(s.k * (.022 + (i % 3) * .008))}px Geist,system-ui`; x.fillText(i % 2 ? '♪' : '♫', px, py); }
       x.globalAlpha = 1;
     },
   },
   money: {
     a: 'money', flow: 0, speed: .05, focus: [.4, .62], zoom: [1, 1.14],
-    draw(x, s) { // light catching the coins as they pour out of the purse and down the stream
+    draw(x, s) { // sunlight glinting on the market
       x.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 70; i++) { const u = (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1, v = .62 + ((Math.sin(i * 78.233) * 12543.1 % 1 + 1) % 1) * .36, t = s.now * (.7 + (i % 5) * .17) + i * 2.3; light(x, '255,246,200', ...s.at(u, v), s.k * .006, Math.max(0, Math.sin(t)) ** 8); }
       x.globalCompositeOperation = 'source-over';
